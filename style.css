@@ -479,3 +479,6 @@ h2{font-size:clamp(30px,4vw,44px)}h3{font-size:24px}
 /* logo 30 tahun di header: lebih kecil agar tidak mendominasi */
 .r30 img{height:28px}
 @media(max-width:900px){.r30 img{height:24px}}
+
+.px-portal{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 16px;padding:12px 14px;border:1px solid #d9c8e0;background:#faf5fc;border-radius:12px}
+.px-portal p{margin:0;font-size:.95em}

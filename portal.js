@@ -157,8 +157,11 @@ function tim(bulan,nomor){
 
 // ---------- DASHBOARD STAF
 var TABS=[["beranda","Beranda"],["jamaah","Jamaah"],["harga","Harga"],["brosur","Brosur"],["akun","Akun"]];
+var PORTAL_MITRA="https://farfaza-mitra.vercel.app";
+function tabsPeran(){return S.peran==="mitra"?TABS.filter(function(t){return t[0]!=="harga"&&t[0]!=="brosur"}):TABS}
+function catatanPortal(){return S.peran==="mitra"?'<div class="px-portal"><p>Untuk detail lengkap (harga, brosur, pembekalan), masuk ke Portal Mitra.</p><a class="btn small" href="'+PORTAL_MITRA+'" target="_blank" rel="noopener">Buka Portal Mitra</a></div>':''}
 function kerangka(aktif,isi){
-  root.innerHTML='<div class="px-dash"><nav class="px-tabs px-tabs2">'+TABS.map(function(t){return '<button data-t="'+t[0]+'"'+(t[0]===aktif?' aria-selected="true"':'')+'>'+t[1]+'</button>'}).join("")+'</nav><div id="pv">'+isi+'</div></div>';
+  root.innerHTML='<div class="px-dash"><nav class="px-tabs px-tabs2">'+tabsPeran().map(function(t){return '<button data-t="'+t[0]+'"'+(t[0]===aktif?' aria-selected="true"':'')+'>'+t[1]+'</button>'}).join("")+'</nav><div id="pv">'+catatanPortal()+isi+'</div></div>';
   root.querySelectorAll(".px-tabs2 button").forEach(function(b){b.onclick=function(){({beranda:beranda,jamaah:jamaah,harga:harga,brosur:brosur,akun:akun})[b.dataset.t]()}});
 }
 function loading(a){kerangka(a,'<p class="px-load">Memuat…</p>')}

@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta name="robots" content="noindex,nofollow"><script>
+/* Shim: meniru google.script.* agar halaman yang sama jalan di Vercel. Backend tetap Apps Script (doPost). */
+(function(){
+  var API = "https://script.google.com/macros/s/AKfycbyAVko6Lzj8FuXaAra_IIt89vIiDAtlHWa8aX7UpjJOiS6ev-9AYKGLjGx0p6JEt93_Yg/exec";
+  function panggil(fn, args){
+    return fetch(API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn:fn, args:args}) })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (!j.ok) throw new Error(j.error || 'Gagal'); return j.data; });
+  }
+  function bangun(ok, gagal){
+    return new Proxy({}, { get: function(_, nama){
+      if (nama === 'withSuccessHandler') return function(f){ return bangun(f, gagal); };
+      if (nama === 'withFailureHandler') return function(f){ return bangun(ok, f); };
+      if (nama === 'withUserObject') return function(){ return bangun(ok, gagal); };
+      return function(){
+        var a = Array.prototype.slice.call(arguments);
+        panggil(nama, a).then(function(d){ if (ok) ok(d); }, function(e){ if (gagal) gagal(e); else console.error(e); });
+      };
+    }});
+  }
+  window.google = { script: {
+    run: bangun(null, null),
+    history: { replace: function(s,p,q){ try { history.replaceState(null,'', location.pathname + location.search + (q ? '#'+q : '')); } catch(e){} } },
+    url: { getLocation: function(cb){ cb({ hash: String(location.hash||'').replace(/^#/,''), parameter:{}, parameters:{} }); } }
+  }};
+})();
+</script>
+<meta charset="utf-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&family=DM+Sans:wght@400;500&display=swap');
+
+/* Satu sumber tampilan kartu Farfaza. Ukuran semua dalam em: atur --fk (default 16px) untuk memperbesar/memperkecil. */
+.fk{--fk:16px;--ungu:#4A1160;--ungu-tua:#2A0B3D;--emas:#E8C766;--lembayung:#d9c8e0;
+  font-size:var(--fk);font-family:'DM Sans',system-ui,sans-serif;color:#fff;position:relative;overflow:hidden;
+  border-radius:1.25em;box-sizing:border-box;line-height:1.25}
+.fk *{box-sizing:border-box}
+.fk-serif{font-family:'EB Garamond',Georgia,serif;font-weight:500}
+.fk-emas{color:var(--emas)}
+.fk-ungu{background:linear-gradient(150deg,#5A1773 0%,#43105A 45%,#2A0B3D 100%)}
+.fk-logo{display:block;height:1.9em;width:auto}
+.fk-lingkar{position:absolute;border-radius:50%;pointer-events:none}
+.fk-kotak{background:rgba(255,255,255,.11);border-radius:.8em}
+.fk-qr{background:#fff;border-radius:.8em;padding:.45em;display:block}
+.fk-qr img{display:block;width:100%;height:100%}
+.fk-footer{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.12);text-align:center}
+
+/* Kartu jamaah (landscape) */
+.fk-jamaah{width:30em;height:19.5em;padding:1.3em 1.5em 0}
+.fk-jamaah .atas{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+.fk-jamaah .judul{text-align:right}
+.fk-jamaah .judul b{display:block;font-weight:500;font-size:.75em;letter-spacing:.06em;color:var(--emas)}
+.fk-jamaah .judul i{font-family:'EB Garamond',Georgia,serif;font-size:.78em;color:var(--lembayung)}
+.fk-jamaah .nama{font-size:1.7em;line-height:1.05;margin-top:.5em;position:relative;text-transform:uppercase}
+.fk-jamaah .id{font-size:.78em;margin:.2em 0 .7em;color:var(--emas)}
+.fk-jamaah .tengah{display:flex;gap:.8em;position:relative}
+.fk-jamaah .stat{display:flex;gap:.5em;flex:1;align-items:flex-start}
+.fk-jamaah .stat .fk-kotak{padding:.5em .75em;flex:1}
+.fk-jamaah .stat .fk-kotak:last-child{flex:1.5}
+.fk-jamaah .stat .n{font-size:1.65em;line-height:1.1}
+.fk-jamaah .stat .l{font-size:.58em;color:var(--lembayung);letter-spacing:.03em}
+.fk-jamaah .qrkol{text-align:center;width:5.2em;flex:none}
+.fk-jamaah .qrkol .fk-qr{width:5.2em;height:5.2em}
+.fk-jamaah .qrkol small{display:block;white-space:nowrap;margin-left:-.5em;margin-right:-.5em;font-size:.62em;color:var(--emas);margin-top:.35em}
+.fk-jamaah .tgl{display:flex;gap:1.6em;margin-top:.75em;position:relative;font-size:.7em;color:var(--lembayung)}
+.fk-jamaah .tgl b{display:block;color:#fff;font-size:1.3em;font-weight:500;margin-top:.1em}
+.fk-jamaah .fk-footer{font-size:.72em;padding:.8em 0}
+
+/* Kartu mitra, sisi depan (portrait) */
+.fk-mitra{width:18.75em;height:31em;padding:1.3em 1.2em 0;text-align:center}
+.fk-mitra .fk-logo{height:2.4em;margin:0 auto}
+.fk-mitra .jd{display:flex;align-items:center;gap:.7em;justify-content:center;margin:.9em 0 .7em;font-size:.72em;letter-spacing:.2em;color:var(--emas)}
+.fk-mitra .jd:before,.fk-mitra .jd:after{content:"";flex:1;height:1px;background:var(--emas);opacity:.8}
+.fk-mitra .avatar{width:5em;height:5em;border-radius:50%;border:.14em solid var(--emas);margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative}
+.fk-mitra .avatar span{width:4.2em;height:4.2em;border-radius:50%;background:#6b2a85;display:flex;align-items:center;justify-content:center;font-size:2.4em;line-height:1}
+.fk-mitra .avatar span{font-size:1em}
+.fk-mitra .avatar span b{font-family:'EB Garamond',Georgia,serif;font-weight:500;font-size:2.3em}
+.fk-mitra .dom{font-size:.72em;margin-top:.7em}
+.fk-mitra .nama{font-size:1.4em;line-height:1.08;margin:.3em 0 .55em;text-transform:uppercase}
+.fk-mitra .lencana{display:inline-block;background:var(--emas);color:var(--ungu);font-size:.72em;font-weight:500;letter-spacing:.08em;padding:.35em 1.2em;border-radius:1em}
+.fk-mitra .kode{margin:.8em 0 .7em;padding:.55em .8em;display:flex;justify-content:space-between;align-items:center;text-align:left}
+.fk-mitra .kode small{display:block;font-size:.55em;letter-spacing:.12em;color:var(--lembayung)}
+.fk-mitra .kode .k{font-size:1.9em;line-height:1.05;color:var(--emas)}
+.fk-mitra .kode .fk-qr{width:4.1em;height:4.1em;padding:.3em;border-radius:.6em}
+.fk-mitra .baris{display:flex;justify-content:space-between;text-align:left;font-size:.6em;letter-spacing:.1em;color:var(--lembayung);padding:0 .6em}
+.fk-mitra .baris b{display:block;font-size:1.6em;letter-spacing:0;color:#fff;font-weight:500;margin-top:.1em}
+.fk-mitra .baris div:last-child{text-align:right}
+.fk-mitra .fk-footer{font-size:.58em;padding:.8em 0;line-height:1.45}
+.fk-mitra .fk-footer b{font-weight:500}
+
+/* Kartu mitra, sisi belakang */
+.fk-belakang{width:18.75em;height:31em;background:#fff;color:#2A1029;padding:0}
+.fk-belakang .band{background:linear-gradient(150deg,#5A1773,#2A0B3D);height:4.6em;display:flex;justify-content:center;align-items:flex-start;padding-top:1em;position:relative}
+.fk-belakang .band .fk-logo{height:2.3em}
+.fk-belakang .isi{padding:0 1em;margin-top:-1.2em;position:relative}
+.fk-belakang .perhatian{background:#fff;border-left:.28em solid var(--emas);border-radius:.6em;padding:.7em .8em;box-shadow:0 .15em .7em rgba(60,20,80,.18)}
+.fk-belakang .perhatian b{display:block;font-size:.7em;letter-spacing:.12em;color:#8E0A80;font-weight:500;margin-bottom:.3em}
+.fk-belakang .perhatian p{margin:0;font-size:.66em;line-height:1.45}
+.fk-belakang .lbl{font-size:.55em;letter-spacing:.15em;color:#6B5568;margin:1.2em 0 .5em}
+.fk-belakang .rek{border-left:.28em solid #8E0A80;border-radius:.5em;padding:.45em .75em;margin-bottom:.45em;box-shadow:0 .1em .5em rgba(60,20,80,.14)}
+.fk-belakang .rek small{display:block;font-size:.52em;color:#6B5568}
+.fk-belakang .rek b{font-size:1.05em;font-weight:500;letter-spacing:.02em}
+.fk-belakang .an{font-size:.58em;color:#2A1029;margin:.2em 0 .9em}
+.fk-belakang .cek{background:#F1E6F2;border-radius:.6em;padding:.6em .8em;font-size:.68em;line-height:1.5}
+.fk-belakang .cek small{display:block;font-size:.8em;letter-spacing:.1em;color:#6B5568;margin-bottom:.2em}
+.fk-belakang .kaki{position:absolute;left:1.2em;right:1.2em;bottom:1.8em;display:flex;justify-content:space-between;align-items:flex-end;font-size:.5em;color:#6B5568;line-height:1.4}
+.fk-belakang .kaki span:first-child{width:55%}
+.fk-belakang .kaki span:last-child{border-top:1px solid #6B5568;padding-top:.3em;width:35%;text-align:center}
+.fk-belakang .strip{position:absolute;left:0;right:0;bottom:0;height:.9em;background:linear-gradient(150deg,#5A1773,#2A0B3D);border-top:.15em solid var(--emas)}
+
+</style>
+
+<style>
+  :root{--u:#8E0A80;--u2:#5E0755;--bg:#FAF7FA;--teks:#2A1029;--abu:#6B5568;--garis:#E2D3E0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'DM Sans',Arial,Helvetica,sans-serif;background:var(--bg);color:var(--teks)}
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#4A0443,var(--u2) 50%,var(--u));color:#fff;border-bottom:3px solid #E8C766;box-shadow:0 2px 10px rgba(60,0,55,.18)}
+  header .bar{display:flex;align-items:center;gap:12px;padding:9px 16px;max-width:1000px;margin:0 auto}
+  header img{height:36px;width:auto;display:block}
+  header p{display:none;margin:0;font-size:11.5px;letter-spacing:.32em;text-transform:uppercase;color:#E8C766}
+  header .who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;text-align:right;line-height:1.25}
+  header .who small{display:block;opacity:.75;font-size:11.5px}
+  header .who button{border-color:rgba(255,255,255,.5);background:transparent;color:#fff;padding:6px 12px;font-size:13px}
+  header.hero{position:relative;text-align:center;border-bottom-width:3px}
+  header.hero .bar{flex-direction:column;padding:26px 16px 8px;gap:0}
+  header.hero img{height:62px}
+  header.hero p{display:block;padding:10px 16px 20px}
+  header.hero:before{content:'';position:absolute;inset:0;opacity:.05;background:repeating-conic-gradient(from 0deg at 50% 50%,#fff 0 7.5deg,transparent 7.5deg 15deg);background-size:56px 56px;pointer-events:none}
+  .salam{margin:18px 0 4px;font-family:'EB Garamond',Georgia,serif;font-size:26px;line-height:1.15;color:var(--u2)}
+  .salam small{display:block;font-family:'DM Sans',Arial,sans-serif;font-size:13px;color:var(--abu);margin-top:3px}
+  h2:after{content:'';display:block;width:34px;height:3px;border-radius:2px;background:#E8C766;margin-top:6px}
+  #login{padding:0;overflow:hidden;margin-top:22px}
+  #login .atas{background:linear-gradient(135deg,var(--u2),var(--u));color:#fff;padding:22px 22px 18px;text-align:center}
+  #login .atas b{display:block;font-family:'EB Garamond',Georgia,serif;font-size:24px;font-weight:500}
+  #login .atas span{font-size:13px;opacity:.85}
+  #login .isi{padding:6px 22px 20px}
+  main{max-width:1000px;margin:0 auto;padding:6px 16px 48px}
+  h2{font-family:'EB Garamond',Georgia,serif;font-weight:500;font-size:22px;margin:26px 0 12px;color:var(--u2)}
+  .kotak{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(80,0,70,.06),0 6px 18px rgba(80,0,70,.05);padding:18px}
+  #login{max-width:380px;margin:10px auto}
+  label{display:block;font-size:13px;color:var(--abu);margin:12px 0 6px}
+  input{width:100%;padding:11px 12px;border:1px solid var(--garis);border-radius:8px;font-size:15px;font-family:inherit}
+  button{padding:9px 14px;border:1px solid var(--u);border-radius:8px;background:#fff;color:var(--u);font-size:14px;font-family:inherit;cursor:pointer}
+  button.utama{width:100%;margin-top:16px;padding:12px;background:var(--u);color:#fff;font-weight:bold;font-size:15px}
+  button:disabled{opacity:.6;cursor:default}
+  .galat{color:#B00020;font-size:14px;margin-top:12px}
+  .ok{color:#1B6B33;font-size:13px}
+  .kecil{font-size:12px;color:var(--abu)}
+  .alat{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .kartuwrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .btn{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .ubin{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 12px}
+  .ubin div{background:#fff;border:1px solid var(--garis);border-radius:10px;padding:12px 14px}
+  .ubin small{display:block;font-size:12px;color:var(--abu)}
+  .ubin b{font-size:24px;color:var(--u);font-weight:500}
+  .dua{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+  @media(max-width:640px){.dua{grid-template-columns:1fr}}
+  .grafik{background:#fff;border:1px solid var(--garis);border-radius:12px;padding:12px 14px}
+  .grafik .jd{font-size:13px;color:var(--abu);margin-bottom:6px}
+  .lgn{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:12px;color:var(--abu)}
+  .lgn i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+  .pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+  .pkc{background:#fff;border:1px solid var(--garis);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .pkc .hd{background:linear-gradient(135deg,#4A0E4E,#7A2D7E);color:#fff;padding:14px 16px}
+  .pkc .lb{display:inline-block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;background:#E8C766;color:#3a2a00;padding:3px 10px;border-radius:12px;margin-bottom:8px}
+  .pkc .jd{font-size:20px;font-family:Georgia,serif}
+  .pkc .tg{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px dashed var(--garis)}
+  .pkc .tg div{padding:10px 12px;border-right:1px solid var(--garis);font-size:13px}
+  .pkc .tg div:last-child{border-right:0}
+  .pkc .tg small{display:block;font-size:10px;letter-spacing:.06em;color:var(--abu);text-transform:uppercase}
+  .pkc .bd{padding:12px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .pkc .htl{border:1px solid var(--garis);border-radius:10px;padding:8px 12px;font-size:13px;background:#FBF6FC}
+  .pkc .htl div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+  .pkc .htl small{color:var(--abu);text-transform:uppercase;font-size:10px;letter-spacing:.06em}
+  .pkc .htl .bt{color:#C99A2E;white-space:nowrap}
+  .pkc details{border:1px solid var(--garis);border-radius:10px;padding:6px 12px;font-size:13px}
+  .pkc details ul{margin:6px 0 4px 16px;padding:0}
+  .pkc .hrg2{border-top:1px solid var(--garis);padding:12px 16px;background:#FBF6FC}
+  .pkc .hrg2 .b{font-size:22px;font-weight:600;color:var(--u2)}
+  .pkc .hrg2 .k{font-size:12px;color:var(--abu)}
+  .pkc a.itin{display:inline-block;border:1px solid var(--u2);color:var(--u2);padding:6px 12px;border-radius:18px;font-size:13px;text-decoration:none}
+  .st-Tayang{color:#1B6B33;font-weight:600}.st-Draft{color:#8a6d00;font-weight:600}
+  .hargagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .hg{background:#fff;border:1px solid var(--garis);border-radius:12px;padding:14px 16px}
+  .hg .nm{font-weight:bold}
+  .hg .bar{font-size:12px;color:var(--abu)}
+  .hg .nilai{font-size:22px;margin:10px 0 6px;font-weight:500}
+  .lencana{display:inline-block;font-size:12px;background:#F1E6F2;color:var(--u2);padding:2px 9px;border-radius:8px}
+  .hg .brs{display:flex;justify-content:space-between;font-size:13px;margin-top:8px;color:var(--abu)}
+  .hg .brs b{color:var(--teks);font-weight:500}
+  .hg input{margin-top:4px}
+  .hg .aksi{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .cari{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .cari input{max-width:320px}
+  .tabelwrap{overflow-x:auto;background:#fff;border-radius:12px;border:1px solid var(--garis)}
+  table{border-collapse:collapse;width:100%;font-size:13px;min-width:860px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--garis);text-align:left;white-space:nowrap}
+  th{background:#FBF5FA;color:var(--u2);position:sticky;top:0}
+  .st-Berangkat{color:#1B6B33}.st-Batal{color:#A0162B}.st-Terdaftar,.st-Lunas{color:#8A5A00}
+  .catatan{margin-top:14px;font-size:12px;color:var(--abu);line-height:1.5}
+  .keluar{border-color:#bbb;color:var(--abu);margin-left:auto}
+
+  nav.menu{display:flex;gap:2px;overflow-x:auto;margin:10px 0 0;border-bottom:1px solid var(--garis);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav.menu::-webkit-scrollbar{display:none}
+  nav.menu button{white-space:nowrap;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--abu);padding:11px 14px;font-size:14px;margin-bottom:-1px}
+  nav.menu button.on{color:var(--u);border-bottom-color:#E8C766;font-weight:700}
+  .peringatan{background:#FFF6DD;border:1px solid #EBCB78;color:#5C4200;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:13px}
+  .peringatan.baik{background:#E9F5EC;border-color:#A9D5B4;color:#1B5A2B}
+  .prog{height:10px;background:#EFE4EE;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+  .prog i{display:block;height:100%;background:var(--u);border-radius:6px}
+  .dua2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .baris2{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--garis);font-size:14px}
+  .baris2:last-child{border-bottom:0}.baris2 span{color:var(--abu)}.baris2 b{font-weight:500;text-align:right}
+  ul.rapi{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55}
+  .kartu2{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:14px 16px;box-shadow:0 1px 3px rgba(80,0,70,.04)}
+  .kartu2 h3{margin:0 0 4px;font-size:15px}
+  .brgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .thumb{height:130px;border-radius:8px;background:#F1E6F2 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--u2);font-size:13px;margin-bottom:10px}
+  .chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:8px;background:#F1E6F2;color:var(--u2);margin-right:4px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+  .chips button{border-radius:16px;padding:5px 12px;font-size:13px}
+  .chips button.on{background:var(--u);color:#fff}
+  .tanda{color:#1B6B33;font-size:13px}
+  .grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+  select,textarea{width:100%;padding:10px 12px;border:1px solid var(--garis);border-radius:8px;font-size:14px;font-family:inherit;background:#fff}
+  textarea{min-height:90px;resize:vertical}
+  .brwrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .brform{flex:1 1 320px;min-width:0}.brprev{flex:1 1 360px;min-width:0;max-width:540px}
+  @media(max-width:700px){.brprev{order:-1}}
+  details summary{cursor:pointer;color:var(--u);font-size:13px}
+  /* Brosur (ukuran em: 30em x 37.5em = rasio 4:5) */
+  .bk{--bs:14px;font-size:var(--bs);width:30em;height:37.5em;position:relative;overflow:hidden;font-family:'DM Sans',Arial,sans-serif;display:flex;flex-direction:column;box-sizing:border-box;background:#fff;color:#2A1029}
+  .bk *{box-sizing:border-box}
+  .bk .hero{position:relative;height:9.6em;background:linear-gradient(135deg,#4A0E4E,#8E0A80);background-size:cover;background-position:center;color:#fff;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:space-between}
+  .bk .hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,5,45,.92) 0%,rgba(40,5,45,.7) 45%,rgba(40,5,45,.05) 100%)}
+  .bk .hero>*{position:relative}
+  .bk .hero img{height:2.6em;width:auto;align-self:flex-start}
+  .bk .hl{font-size:1.75em;line-height:1;font-weight:800;text-transform:uppercase;max-width:62%;letter-spacing:-.01em}
+  .bk .hl b{color:#E8C766;display:block}
+  .bk .pil{display:flex;align-items:center;gap:.7em;padding:.6em 1.4em .2em;flex-wrap:wrap}
+  .bk .pil .p1{background:#7A1B7E;color:#fff;font-weight:700;border-radius:1.4em;padding:.28em 1em;font-size:1.05em;text-transform:uppercase}
+  .bk .pil .p2{font-weight:700;font-size:.9em}
+  .bk .dua2{display:grid;grid-template-columns:1fr 1fr;gap:.8em;padding:.4em 1.4em;flex:0 0 auto}
+  .bk .bx{border:1px solid #E5D3E6;border-radius:.8em;overflow:hidden;background:#fff}
+  .bk .bx h4{margin:0;background:#7A1B7E;color:#fff;font-size:.8em;letter-spacing:.08em;padding:.4em .9em;text-transform:uppercase}
+  .bk .pgm div{display:flex;gap:.5em;padding:.25em .9em;font-size:.78em;border-bottom:1px solid #F0E4F0}
+  .bk .pgm div:last-child{border-bottom:0}
+  .bk .pgm small{display:block;font-size:.8em;opacity:.65}
+  .bk .pgm b{font-weight:700}
+  .bk .htl2 .ht{position:relative;height:3.5em;background:#E9DAEA;background-size:cover;background-position:center;color:#fff}
+  .bk .htl2 .ht+.ht{border-top:2px solid #fff}
+  .bk .htl2 .ht span{position:absolute;left:0;right:0;bottom:0;padding:.3em .7em;background:linear-gradient(0deg,rgba(30,4,34,.85),rgba(30,4,34,0));font-size:.72em;line-height:1.15}
+  .bk .htl2 .ht span b{display:block;font-size:1.08em}
+  .bk .htl2 .ht.kosong{background:linear-gradient(135deg,#B58BB8,#7A1B7E)}
+  .bk .hg2{display:grid;grid-template-columns:.75fr 1.25fr;gap:.8em;margin:.4em 1.4em 0;flex:1;min-height:7em;background:#F6EEF7;border-radius:.8em;padding:.8em 1em;overflow:hidden}
+  .bk .hg2 small{display:block;font-size:.72em;letter-spacing:.08em;opacity:.7;text-transform:uppercase}
+  .bk .hg2 .hr{white-space:nowrap;font-size:1.45em;font-weight:800;color:#7A1B7E;line-height:1.1;margin:.1em 0}
+  .bk .hg2 .hr i{display:block;font-style:normal;font-size:.42em;font-weight:500;color:#2A1029;opacity:.8}
+  .bk .hg2 ul{margin:0;padding:0;list-style:none;font-size:.64em;columns:2;column-gap:.8em}
+  .bk .hg2 li{break-inside:avoid}
+  .bk .hg2 li{padding:.1em 0 .1em 1.3em;position:relative;line-height:1.25}
+  .bk .hg2 li:before{content:'\2713';position:absolute;left:0;color:#7A1B7E;font-weight:800}
+  .bk .kk{margin-top:.5em;background:#7A1B7E;color:#fff;padding:.6em 1.4em;display:flex;justify-content:space-between;align-items:center;gap:1em;font-size:.84em}
+  .bk .kk b{display:block;font-size:1.1em;color:#E8C766}
+  .bk .kk .wa{font-size:1.2em;font-weight:700;white-space:nowrap}
+  .bk .iz{font-size:.56em;text-align:center;padding:.4em 1em .5em;opacity:.7}
+  .dokgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  .dok img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;border:1px solid var(--garis);display:block;background:#F1E6F2}
+  .dok .pdfbox{aspect-ratio:4/5;border-radius:8px;background:linear-gradient(135deg,#4A0E4E,#8E0A80);color:#E8C766;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;letter-spacing:.1em}
+  .dok a.tbl{display:inline-block;background:var(--u2);color:#fff;padding:7px 14px;border-radius:18px;font-size:13px;text-decoration:none}
+  .dok a.tbl.l{background:#fff;color:var(--u2);border:1px solid var(--u2)}
+  .pkp{border:1px solid var(--garis);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .pkp .pkn{display:flex;justify-content:space-between;font-size:15px}
+  .pkp .bt{color:#C99A2E}
+  .kmrgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px}
+  .kmr{border:1px solid var(--garis);border-radius:10px;padding:6px 8px;text-align:center;background:#fff}
+  .kmr.on{background:#FBF1D8;border-color:#E3C26B}
+  .kmr small{display:block;font-size:10px;letter-spacing:.05em;color:var(--abu);text-transform:uppercase}
+  .kmr b{font-size:14px;color:var(--u2)}.kmr i{display:block;font-style:normal;font-size:10px;color:var(--abu);margin-top:2px}
+  .bonus{background:#FBF1D8;border-radius:10px;padding:8px 12px;font-size:13px}
+  .cekgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:6px}
+  .cek{display:flex;align-items:center;gap:6px;font-size:13px;margin:0}.cek input{width:auto}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--u2);background:#fff;color:var(--u2);border-radius:18px;padding:6px 16px;font-size:14px;cursor:pointer}
+  .chip.on{background:var(--u2);color:#fff}
+  .hgblok{border:1px dashed var(--garis);border-radius:10px;padding:8px 10px;margin-top:8px;background:#FDFAFD}
+  .edimg{position:relative;max-width:420px;touch-action:none;user-select:none;-webkit-user-select:none;margin:8px 0}
+  .edimg img{width:100%;display:block;border-radius:6px;border:1px solid var(--garis)}
+  .edbox{position:absolute;border:2px dashed #E7C65A;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;overflow:hidden;cursor:move;touch-action:none;line-height:1.15}
+  .edbox b,.edbox small{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;pointer-events:none}
+  .edh{position:absolute;right:0;bottom:0;width:20px;height:20px;background:#E7C65A;cursor:nwse-resize;border-top-left-radius:6px;touch-action:none}
+  .stpcv{max-width:100%;border:1px solid var(--garis);border-radius:8px;display:block;background:#F1E6F2}
+  .stpwrap{display:grid;grid-template-columns:minmax(0,420px) minmax(240px,1fr);gap:16px;align-items:start}
+  @media(max-width:760px){.stpwrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header id="top" class="hero"><div class="bar"><img id="hlogo" alt="Farfaza Astatama Tours &amp; Travel"><div class="who" id="who"></div></div><p>Portal Mitra &middot; Gerbang Menuju Baitullah</p></header>
+<main>
+  <div id="login" class="kotak">
+    <div class="atas"><b>Selamat datang, Mitra Farfaza</b><span>Masuk untuk melihat kartu, jamaah, dan layanan Anda</span></div>
+    <div class="isi">
+    <label for="id">Nama pengguna</label>
+    <input id="id" placeholder="nama pengguna dari Farfaza" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label for="tgl">Kata sandi</label>
+    <input id="tgl" type="password" placeholder="kata sandi" autocomplete="current-password">
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px"><input type="checkbox" style="width:auto" onchange="document.getElementById('tgl').type=this.checked?'text':'password'"> Tampilkan kata sandi</label>
+    <button class="utama" id="btn" onclick="masuk()">Masuk</button>
+    <div id="galat" class="galat"></div>
+    <p class="kecil">Nama pengguna dan kata sandi diterbitkan Farfaza. Data bersifat rahasia dan hanya untuk melayani jamaah binaan Anda sesuai Pakta Integritas Mitra. Jangan bagikan data masuk Anda kepada orang lain.</p>
+    </div>
+  </div>
+  <div id="hasil" style="display:none"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+/* Satu sumber kartu Farfaza. Pakai di cek.html, portal mitra, Farfaza Jaya.
+   Ubah di sini, semua tempat ikut berubah. Butuh: kartu.css dan assets/logo-putih.png */
+(function (g) {
+  var K = {
+    logo: 'data:image/png;base64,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',
+    perusahaan: 'PT. Farah Faza Astatama',
+    izin: 'Izin PPIU No. U.139/2020 · Izin PIHK No. 772/2019',
+    kontak: 'farfazatravel.com · @farfazatravel · WA 0812-1371-1159',
+    wa: '0812-1371-1159',
+    web: 'farfazatravel.com',
+    rekening: [
+      { bank: 'Bank Mandiri KCP Jakarta Kramat (IDR)', no: '123-00-3000-000-6' },
+      { bank: 'Bank Syariah Indonesia (USD)', no: '700134228' }
+    ],
+    penandatangan: 'Direktur Operasional'
+  };
+  function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function logo() { return '<img class="fk-logo" src="' + e(K.logo) + '" alt="Farfaza Astatama Tours &amp; Travel">'; }
+  function qr(src) { return src ? '<span class="fk-qr"><img src="' + e(src) + '" alt="QR"></span>' : '<span class="fk-qr"></span>'; }
+
+  // d: {nama, id, umroh, haji, total, terakhir, sejak, qr}
+  K.jamaah = function (d) {
+    return '<div class="fk fk-ungu fk-jamaah">' +
+      '<span class="fk-lingkar" style="right:-4em;top:-5em;width:13em;height:13em;background:rgba(255,255,255,.06)"></span>' +
+      '<span class="fk-lingkar" style="right:-2em;bottom:-6em;width:13em;height:13em;border:1px solid rgba(232,199,102,.25)"></span>' +
+      '<div class="atas">' + logo() + '<div class="judul"><b>KARTU JAMAAH</b><i>Gerbang Menuju Baitullah</i></div></div>' +
+      '<div class="nama fk-serif">' + e(d.nama) + '</div>' +
+      '<div class="id">ID &nbsp;' + e(d.id) + '</div>' +
+      '<div class="tengah"><div class="stat">' +
+        '<div class="fk-kotak"><div class="n fk-serif">' + e(d.umroh) + '</div><div class="l">UMROH</div></div>' +
+        '<div class="fk-kotak"><div class="n fk-serif">' + e(d.haji) + '</div><div class="l">HAJI</div></div>' +
+        '<div class="fk-kotak"><div class="n fk-serif">' + e(d.total) + '</div><div class="l">TOTAL PERJALANAN</div></div>' +
+      '</div><div class="qrkol">' + qr(d.qr) + '<small>Scan untuk cek data</small></div></div>' +
+      '<div class="tgl"><div>Keberangkatan terakhir<b>' + e(d.terakhir) + '</b></div><div>Jamaah sejak<b>' + e(d.sejak) + '</b></div></div>' +
+      '<div class="fk-footer">' + e(K.kontak) + '</div></div>';
+  };
+
+  // d: {kode, nama, domisili, jenis ('Mitra Resmi'|'Mitra Referensi'), status, berlaku, qr}
+  K.mitraDepan = function (d) {
+    var awal = (String(d.nama || 'M').trim().charAt(0) || 'M').toUpperCase();
+    return '<div class="fk fk-ungu fk-mitra">' +
+      '<span class="fk-lingkar" style="left:-3em;bottom:2em;width:22em;height:22em;border:1px solid rgba(232,199,102,.18)"></span>' +
+      logo() + '<div class="jd">KARTU MITRA</div>' +
+      '<div class="avatar"><span><b>' + e(awal) + '</b></span></div>' +
+      '<div class="dom"><span class="fk-emas">•</span> ' + e(d.domisili) + '</div>' +
+      '<div class="nama fk-serif">' + e(d.nama) + '</div>' +
+      '<span class="lencana">' + e(String(d.jenis).toUpperCase()) + '</span>' +
+      '<div class="kode fk-kotak"><div><small>KODE MITRA</small><div class="k fk-serif">' + e(d.kode) + '</div><small>SCAN: VERIFIKASI</small></div>' + qr(d.qr) + '</div>' +
+      '<div class="baris"><div>STATUS<b>' + e(d.status) + '</b></div><div>BERLAKU SAMPAI<b>' + e(d.berlaku) + '</b></div></div>' +
+      '<div class="fk-footer"><b>' + e(K.perusahaan) + '</b><br>' + e(K.izin) + '</div></div>';
+  };
+
+  K.mitraBelakang = function () {
+    var rek = K.rekening.map(function (r) { return '<div class="rek"><small>' + e(r.bank) + '</small><b>' + e(r.no) + '</b></div>'; }).join('');
+    return '<div class="fk fk-belakang"><div class="band">' + logo() + '</div><div class="isi">' +
+      '<div class="perhatian"><b>PERHATIAN</b><p>Pembayaran sah apabila telah diterima ' + e(K.perusahaan) + ' di rekening resmi di bawah ini. Pastikan Anda menerima bukti penerimaan dari Farfaza dan Nomor Anggota dengan tanggal keberangkatan; cek melalui tautan di website ' + e(K.web) + '.</p></div>' +
+      '<div class="lbl">REKENING RESMI</div>' + rek + '<div class="an">a.n. ' + e(K.perusahaan) + '</div>' +
+      '<div class="cek"><small>CEK MITRA, NOMOR ANGGOTA &amp; PEMBAYARAN</small>WhatsApp&nbsp; ' + e(K.wa) + '<br>Web&nbsp; ' + e(K.web) + '</div></div>' +
+      '<div class="kaki"><span>Kartu ini milik ' + e(K.perusahaan) + '. Bila ditemukan, mohon hubungi nomor di atas. Kartu tidak berlaku apabila status mitra tidak aktif atau dicabut.</span><span>' + e(K.penandatangan) + '</span></div>' +
+      '<div class="strip"></div></div>';
+  };
+
+  // Pasang ke elemen: FarfazaKartu.pasang(el, FarfazaKartu.jamaah({...}), 14) -> ukuran dasar px (opsional)
+  K.pasang = function (el, html, px) { el.innerHTML = html; if (px) el.firstChild.style.setProperty('--fk', px + 'px'); return el.firstChild; };
+
+  // Unduh PNG dari DOM yang sama (butuh html2canvas), jadi hasil unduhan = tampilan layar.
+  K.unduh = function (kartuEl, namaFile) {
+    if (!g.html2canvas) { throw new Error('Muat html2canvas dulu'); }
+    return g.html2canvas(kartuEl, { backgroundColor: null, scale: 3, useCORS: true }).then(function (c) {
+      var a = document.createElement('a'); a.download = namaFile || 'kartu-farfaza.png'; a.href = c.toDataURL('image/png'); a.click();
+    });
+  };
+  g.FarfazaKartu = K;
+})(window);
+
+</script>
+
+<script>
+(function(){ var l = document.getElementById('hlogo'); if (l && window.FarfazaKartu) l.src = FarfazaKartu.logo; })();
+var KRED = null, DATA = null, BELAKANG = false, CHARTS = [], MENU = 'beranda', BR = null, FILTER_SERI = '';
+function ADM(){ return DATA && DATA.tipe === 'admin'; }
+function el(i){ return document.getElementById(i); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function rp(v){ return 'Rp ' + Math.round(v).toLocaleString('id-ID'); }
+var BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function tglPanjang(ymd){ var m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? (parseInt(m[3],10) + ' ' + BLN[parseInt(m[2],10) - 1] + ' ' + m[1]) : ''; }
+function tglPendek(ymd){ var m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? (m[3] + '-' + m[2] + '-' + m[1]) : ''; }
+function qrUrl(teks){ try { var q = qrcode(0, 'M'); q.addData(teks); q.make(); return q.createDataURL(6, 1); } catch (e) { return ''; } }
+function hari(a, b){ return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
+function tambahBulan(ymd, n){ var p = ymd.split('-'), y = +p[0], m = +p[1] - 1 + n, d = +p[2]; var t = new Date(Date.UTC(y + Math.floor(m / 12), ((m % 12) + 12) % 12, 1)); var akhir = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(d, akhir)); return t.toISOString().slice(0, 10); }
+function aman(url){ return /^https?:\/\//i.test(String(url || '')) ? url : ''; }
+function ytId(url){ var m = String(url || '').match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ''; }
+function galatPesan(e){ return (e && e.message || String(e)).replace(/^Error:\s*/, ''); }
+
+['id','tgl'].forEach(function(k){ el(k).addEventListener('keydown', function(e){ if (e.key === 'Enter') masuk(); }); });
+function masuk(){
+  var id = el('id').value.trim(), tgl = el('tgl').value;
+  var g = el('galat'), b = el('btn');
+  g.textContent = '';
+  if (!id || !tgl) { g.textContent = 'Isi nama pengguna dan kata sandi.'; return; }
+  b.disabled = true; b.textContent = 'Memeriksa...';
+  google.script.run.withSuccessHandler(function(r){ KRED = { u: id, s: tgl }; tampil(r); mulaiSesiBaru(); })
+    .withFailureHandler(function(e){ g.textContent = galatPesan(e); b.disabled = false; b.textContent = 'Masuk'; })
+    .masuk(id, tgl);
+}
+// ===== Sesi: bertahan saat reload, berakhir bila tidak aktif =====
+var SESI = { token: '', menit: 30, terakhir: Date.now(), ping: 0, timer: null };
+function simpanToken(t){
+  SESI.token = t || '';
+  try { google.script.history.replace(null, null, t || ''); } catch (e) {}
+  try { if (t) sessionStorage.setItem('pm_tok', t); else sessionStorage.removeItem('pm_tok'); } catch (e) {}
+}
+function bacaToken(cb){
+  var sel = function(t){ if (!t) { try { t = sessionStorage.getItem('pm_tok') || ''; } catch (e) { t = ''; } } cb(String(t || '').replace(/^#/, '')); };
+  try { google.script.url.getLocation(function(loc){ sel(loc && loc.hash); }); } catch (e) { sel(''); }
+}
+function infoSesi(kelas, teks){
+  var n = el('sesiInfo');
+  if (!n) { n = document.createElement('div'); n.id = 'sesiInfo'; n.style.cssText = 'margin:8px 0;font-size:12px'; var hs = el('hasil'); if (hs) hs.appendChild(n); }
+  n.className = kelas; n.textContent = teks;
+}
+function mulaiSesiBaru(){
+  var k = KRED; if (!k) return;
+  google.script.run.withSuccessHandler(function(r){
+    simpanToken(r.token); jalankanIdle(r.menit);
+    var ok = false; try { google.script.url.getLocation(function(loc){ ok = String(loc && loc.hash || '').replace(/^#/, '') === r.token; infoSesi(ok ? 'kecil' : 'galat', ok ? 'Sesi aktif: reload tidak membuat Anda keluar. Keluar otomatis setelah ' + r.menit + ' menit tidak aktif.' : 'Sesi dibuat tetapi alamat halaman tidak menyimpannya, jadi reload akan keluar. Kirim pesan ini ke pengembang.'); }); } catch (e) { infoSesi('galat', 'Penyimpanan sesi tidak didukung browser ini: ' + galatPesan(e)); }
+  }).withFailureHandler(function(e){ infoSesi('galat', 'Sesi tidak bisa dibuat di server: ' + galatPesan(e) + ' (kemungkinan Code.gs belum versi terbaru)'); }).mulaiSesi(k.u, k.s);
+}
+function jalankanIdle(menit){
+  SESI.menit = menit || 30; SESI.terakhir = Date.now();
+  if (SESI.timer) clearInterval(SESI.timer);
+  SESI.timer = setInterval(function(){
+    if (!KRED) return;
+    var diam = Date.now() - SESI.terakhir;
+    if (diam > SESI.menit * 60000) { keluar('Anda keluar otomatis karena tidak ada aktivitas selama ' + SESI.menit + ' menit.'); return; }
+    if (SESI.token && SESI.ping < SESI.terakhir && Date.now() - SESI.ping > 120000) { SESI.ping = Date.now(); google.script.run.withSuccessHandler(function(ok){ if (!ok && KRED) keluar('Sesi berakhir. Silakan masuk lagi.'); }).pingSesi(SESI.token); }
+  }, 20000);
+}
+['click', 'keydown', 'touchstart', 'scroll', 'mousemove'].forEach(function(n){ window.addEventListener(n, function(){ SESI.terakhir = Date.now(); }, { passive: true }); });
+function pulihSesi(){
+  bacaToken(function(t){
+    if (!t) return;
+    google.script.run.withSuccessHandler(function(o){
+      if (o && o.u && o.s) { SESI.token = t; el('id').value = o.u; el('tgl').value = o.s; masukPulih(o.menit); } else simpanToken('');
+    }).withFailureHandler(function(){ simpanToken(''); }).pulihSesi(t);
+  });
+}
+function masukPulih(menit){
+  var id = el('id').value.trim(), tgl = el('tgl').value, g = el('galat'), b = el('btn');
+  b.disabled = true; b.textContent = 'Memulihkan sesi...';
+  google.script.run.withSuccessHandler(function(r){ KRED = { u: id, s: tgl }; tampil(r); jalankanIdle(menit); })
+    .withFailureHandler(function(e){ simpanToken(''); el('id').value = ''; el('tgl').value = ''; b.disabled = false; b.textContent = 'Masuk'; })
+    .masuk(id, tgl);
+}
+function keluar(pesan){
+  var tk = SESI.token; if (tk) { google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){}).akhiriSesi(tk); } simpanToken(''); if (SESI.timer) { clearInterval(SESI.timer); SESI.timer = null; }
+  hapusGrafik(); KRED = null; DATA = null; BELAKANG = false; BR = null; MENU = 'beranda'; FILTER_SERI = '';
+  el('top').className = 'hero'; el('who').innerHTML = '';
+  var h = el('hasil'); h.innerHTML = ''; h.style.display = 'none';
+  el('id').value = ''; el('tgl').value = ''; el('galat').textContent = (typeof pesan === 'string' ? pesan : '');
+  var b = el('btn'); b.disabled = false; b.textContent = 'Masuk';
+  el('login').style.display = 'block'; window.scrollTo(0, 0);
+}
+function hapusGrafik(){ CHARTS.forEach(function(c){ c.destroy(); }); CHARTS = []; }
+
+// Musim Hijriah: 20 Dzulhijjah tahun sebelumnya s.d. 20 Syawal
+var fmtH = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' });
+function musim(ymd){
+  if (!ymd) return '';
+  try { var p = {}; fmtH.formatToParts(new Date(ymd + 'T12:00:00')).forEach(function(x){ p[x.type] = x.value; });
+    var y = parseInt(p.year, 10), m = parseInt(p.month, 10), d = parseInt(p.day, 10); if (m === 12 && d >= 20) y++; return y + ' H'; } catch (e) { return ''; }
+}
+
+// ===== kerangka & menu =====
+var DAFTAR_MENU = { ringkasan: 'Ringkasan', mitra: 'Mitra', beranda: 'Beranda', kemitraan: 'Kemitraan', keberangkatan: 'Keberangkatan', jamaah: 'Jamaah', harga: 'Harga', brosur: 'Brosur', pembekalan: 'Pembekalan', profil: 'Profil' };
+function menuTersedia(){
+  if (DATA.tipe === 'admin') return ['ringkasan', 'mitra', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'profil'];
+  if (DATA.tipe === 'pusat') return ['beranda', 'keberangkatan', 'jamaah', 'profil'];
+  if (DATA.beku) return ['beranda', 'kemitraan'];
+  return ['beranda', 'kemitraan', 'keberangkatan', 'jamaah', 'harga', 'brosur', 'pembekalan', 'profil'];
+}
+var VERSI_HALAMAN = '2026-11-30-e';
+function tampil(r){
+  DATA = r; BELAKANG = false; BR = null; FORM_PK = null; FORM_MT = null; MENU = r.tipe === 'admin' ? 'ringkasan' : 'beranda';
+  r.rows.forEach(function(x){ x.musim = musim(x.urut); });
+  var kali = {}, sudahUrut = {};
+  r.rows.forEach(function(x){ if (x.status === 'Berangkat' && x.urut && x.urut <= r.hariIni && !sudahUrut[x.id + '|' + x.urut]) { sudahUrut[x.id + '|' + x.urut] = 1; kali[x.id] = (kali[x.id] || 0) + 1; } });
+  r.rows.forEach(function(x){ var n = kali[x.id] || 0; x.kali = n ? n + 'x' : 'Belum pernah'; x.kaliN = n; });
+  el('login').style.display = 'none';
+  var h = el('hasil'); h.style.display = 'block';
+  var m = r.mitra;
+  el('top').className = ''; el('who').innerHTML = '<div><b>' + esc(m.nama) + '</b><small>' + (r.tipe === 'pusat' ? 'akun pusat' : r.tipe === 'admin' ? 'admin' : esc(m.kode) + ' · ' + esc(m.jenis)) + '</small></div><button onclick="keluar()">Keluar</button>';
+  h.innerHTML = '<div class="salam">Assalamu\'alaikum, ' + esc(m.nama) + '<small>' + (r.tipe === 'admin' ? 'Pantauan seluruh mitra dan jamaah Farfaza' : r.tipe === 'pusat' ? 'Akun pusat Farfaza' : esc(m.jenis || 'Mitra') + ' Farfaza' + (m.wilayah ? ' · ' + esc(m.wilayah) : '')) + '</small></div>' +
+    '<nav class="menu" id="menu"></nav><div id="isi"></div>' +
+    '<div class="catatan">Data diperbarui ' + esc(r.diperbarui) + ' WIB dari Master Jamaah Farfaza. Pembayaran sah apabila telah diterima PT. Farah Faza Astatama di rekening resmi dan jamaah memiliki Nomor Anggota dengan tanggal keberangkatan. Koreksi data: WhatsApp resmi 0812-1371-1159.</div>';
+  if (r.versi !== VERSI_HALAMAN) h.insertAdjacentHTML('afterbegin', '<div class="peringatan"><b>Versi tidak cocok.</b> Halaman ini versi ' + VERSI_HALAMAN + ' tetapi Code.gs di server versi ' + esc(r.versi || 'lama') + '. Tempel Code.gs terbaru lalu Deploy &gt; Kelola deployment &gt; Edit &gt; Versi baru, supaya tombol tayang dan fitur lain bekerja.</div>');
+  buka(MENU);
+}
+function buka(nama){
+  var ada = menuTersedia(); if (ada.indexOf(nama) < 0) nama = ada[0];
+  MENU = nama; hapusGrafik();
+  el('menu').innerHTML = ada.map(function(k){ return '<button class="' + (k === nama ? 'on' : '') + '" onclick="buka(\'' + k + '\')">' + DAFTAR_MENU[k] + '</button>'; }).join('');
+  var isi = el('isi');
+  ({ ringkasan: rRingkasan, mitra: rMitra, beranda: rBeranda, kemitraan: rKemitraan, keberangkatan: rKeberangkatan, jamaah: rJamaah, harga: DATA.tipe === 'admin' ? rHargaAdmin : rHarga, brosur: DATA.tipe === 'admin' ? rBrosurAdmin : rBrosur, pembekalan: DATA.tipe === 'admin' ? rPembekalanAdmin : rPembekalan, profil: rProfil })[nama](isi);
+}
+
+// ===== turunan data =====
+function terakhirBerangkat(){
+  var t = ''; DATA.rows.forEach(function(x){ if (x.status === 'Berangkat' && x.urut && x.urut <= DATA.hariIni && x.urut > t) t = x.urut; }); return t;
+}
+function grupKeberangkatan(){
+  var g = {};
+  DATA.rows.forEach(function(x){ if (!x.urut || x.status === 'Batal') return; (g[x.urut] = g[x.urut] || []).push(x); });
+  return g;
+}
+
+// ===== BERANDA =====
+function normNama(s){ return String(s || '').toUpperCase().replace(/[^A-Z]/g, ''); }
+function topJamaah(){
+  var m = DATA.mitra || {}, k = DATA.kartuJamaah || {}, diri = {}, per = {};
+  if (DATA.tipe === 'mitra') { [m.namaLengkap, m.nama, k.nama].forEach(function(n){ if (n) diri[normNama(n)] = 1; }); }
+  DATA.rows.forEach(function(x){
+    if (x.status !== 'Berangkat' || !x.urut || x.urut > DATA.hariIni) return;
+    var p = per[x.id] || (per[x.id] = { id: x.id, nama: x.nama, kode: x.kode, umroh: {}, haji: {}, terakhir: '' });
+    (/haj/i.test(x.jenis) ? p.haji : p.umroh)[x.urut] = 1;
+    if (x.urut > p.terakhir) p.terakhir = x.urut;
+  });
+  return Object.keys(per).map(function(i){ var p = per[i]; p.u = Object.keys(p.umroh).length; p.hj = Object.keys(p.haji).length; return p; })
+    .filter(function(p){ return p.u > 0 && p.id !== k.id && !diri[normNama(p.nama)]; })
+    .sort(function(a, b){ return b.u - a.u || b.terakhir.localeCompare(a.terakhir) || a.nama.localeCompare(b.nama); }).slice(0, 10);
+}
+function blokTopJamaah(){
+  var t = topJamaah(), adm = DATA.tipe === 'admin';
+  if (!t.length) return '';
+  return '<h3 style="font-size:15px;margin:18px 0 6px">10 jamaah dengan umroh terbanyak' + (adm ? ' (semua mitra)' : '') + '</h3>' +
+    '<div class="tabelwrap"><table style="min-width:420px"><thead><tr><th>#</th><th>Nama</th>' + (adm ? '<th>Mitra</th>' : '') + '<th>Umroh</th><th>Terakhir berangkat</th></tr></thead><tbody>' +
+    t.map(function(p, i){ return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.nama) + '</td>' + (adm ? '<td>' + esc(p.kode || '-') + '</td>' : '') + '<td><b>' + p.u + 'x</b>' + (p.hj ? ' <span class="kecil">+ haji ' + p.hj + 'x</span>' : '') + '</td><td>' + esc(tglPendek(p.terakhir)) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<div class="kecil" style="margin-top:6px">Dihitung dari keberangkatan yang sudah lewat' + (adm ? '.' : '. Nama Anda sendiri tidak dimasukkan.') + '</div>';
+}
+function rBeranda(isi){
+  var r = DATA, m = r.mitra, html = '';
+  if (r.tipe === 'mitra') {
+    html += '<h2>Kartu saya</h2><div class="kartuwrap">' +
+      '<div class="kk"><div id="kMitra"></div><div class="btn"><button id="bBalik" onclick="balik()">Lihat sisi belakang</button><button onclick="unduh(\'kMitra\',\'kartu-mitra-' + esc(m.kode) + '.png\')">Unduh kartu mitra</button></div></div>' +
+      (r.kartuJamaah ? '<div class="kk"><div id="kJamaah"></div><div class="btn"><button onclick="unduh(\'kJamaah\',\'kartu-jamaah-' + esc(r.kartuJamaah.id) + '.png\')">Unduh kartu jamaah</button></div></div>' : '') + '</div>';
+  }
+  if (r.beku) {
+    html += '<div class="peringatan">Status mitra Anda <b>Tidak Aktif</b> karena tidak ada jamaah yang berangkat dalam 12 bulan terakhir. Riwayat jamaah dibekukan sementara. Untuk aktivasi ulang, hubungi WhatsApp resmi 0812-1371-1159 (Pedoman Kemitraan butir 7.8).</div>';
+    isi.innerHTML = html; pasangKartu(); return;
+  }
+  // perhatian
+  if (r.tipe === 'mitra') {
+    var p = [];
+    if (m.berlakuIso) { var sisa = hari(r.hariIni, m.berlakuIso); if (sisa < 0) p.push('Masa berlaku kartu dan PKS sudah lewat ' + (-sisa) + ' hari. Hubungi Farfaza untuk perpanjangan.'); else if (sisa <= 60) p.push('PKS berakhir ' + sisa + ' hari lagi (' + tglPanjang(m.berlakuIso) + '). Pemberitahuan tidak memperpanjang paling lambat 30 hari kalender sebelum berakhir.'); }
+    if (r.pembekalan && r.pembekalan.target && r.pembekalan.selesaiBulanIni < r.pembekalan.target) p.push('Pembekalan ' + esc(r.pembekalan.bulan) + ': ' + r.pembekalan.selesaiBulanIni + ' dari ' + r.pembekalan.target + '. Lihat menu Pembekalan.');
+    if (r.profil && !r.profil.terisi) p.push('Isi nama dan nomor WhatsApp di menu Profil supaya brosur Anda otomatis terisi.');
+    p.forEach(function(t){ html += '<div class="peringatan">' + t + '</div>'; });
+  }
+  var ids = {}; r.rows.forEach(function(x){ ids[x.id] = 1; });
+  var akan = r.rows.filter(function(x){ return x.status === 'Terdaftar' || x.status === 'Lunas'; }).length;
+  var per = {}; r.rows.forEach(function(x){ if (x.musim && /umr/i.test(x.jenis) && x.status !== 'Batal') per[x.musim] = (per[x.musim] || 0) + 1; });
+  var musimList = Object.keys(per).sort(function(a, b){ return parseInt(a, 10) - parseInt(b, 10); }).slice(-5);
+  var terbaru = musimList.length ? musimList[musimList.length - 1] : '';
+  html += '<div class="ubin"><div><small>Jamaah tercatat</small><b>' + Object.keys(ids).length + '</b></div><div><small>Akan berangkat</small><b>' + akan + '</b></div><div><small>' + (terbaru ? 'Umroh musim ' + esc(terbaru) : 'Umroh musim terbaru') + '</small><b>' + (terbaru ? per[terbaru] : 0) + '</b></div>' +
+    (r.pembekalan ? '<div><small>Pembekalan ' + esc(r.pembekalan.bulan) + '</small><b>' + r.pembekalan.selesaiBulanIni + ' / ' + r.pembekalan.target + '</b></div>' : '') + '</div>';
+  html += '<div class="dua"><div class="grafik"><div class="jd">Jamaah umroh per musim</div><div style="position:relative;height:180px"><canvas id="c1" role="img" aria-label="Diagram batang jamaah umroh per musim"></canvas></div></div>' +
+    '<div class="grafik"><div class="jd">Status jamaah</div><div style="position:relative;height:130px"><canvas id="c2" role="img" aria-label="Diagram donat status jamaah"></canvas></div><div class="lgn" id="lg2"></div></div></div>';
+  html += blokTopJamaah();
+  isi.innerHTML = html;
+  pasangKartu(); gambarGrafik(musimList, per);
+}
+function pxKartu(lebarEm){ var w = Math.min(el('hasil').clientWidth || 360, 960); return Math.max(8, Math.min(16, Math.floor(w / lebarEm * 10) / 10)); }
+function pasangKartu(){
+  if (!DATA || DATA.tipe !== 'mitra' || !el('kMitra')) return;
+  var m = DATA.mitra, v = DATA.cfg.urlVerif;
+  var html = BELAKANG ? FarfazaKartu.mitraBelakang() : FarfazaKartu.mitraDepan({
+    kode: m.kode, nama: m.namaLengkap, domisili: m.wilayah, jenis: m.jenis || 'Mitra', status: /TIDAK/i.test(m.status) ? 'Tidak aktif' : 'Aktif',
+    berlaku: tglPanjang(m.berlakuIso), qr: qrUrl(v + m.kode) });
+  FarfazaKartu.pasang(el('kMitra'), html, pxKartu(18.75));
+  if (DATA.kartuJamaah && el('kJamaah')) {
+    var k = DATA.kartuJamaah;
+    FarfazaKartu.pasang(el('kJamaah'), FarfazaKartu.jamaah({ nama: k.nama, id: k.id, umroh: k.umroh, haji: k.haji, total: k.total, terakhir: k.terakhir || '-', sejak: k.sejak || '-', qr: qrUrl(v + k.id) }), pxKartu(30));
+  }
+  var b = el('bBalik'); if (b) b.textContent = BELAKANG ? 'Lihat sisi depan' : 'Lihat sisi belakang';
+}
+function balik(){ BELAKANG = !BELAKANG; pasangKartu(); }
+function unduh(id, nama){
+  var c = el(id) && el(id).firstChild; if (!c) return;
+  FarfazaKartu.unduh(c, nama).catch(function(e){ alert('Kartu belum bisa diunduh. Coba tangkap layar atau hubungi WhatsApp resmi 0812-1371-1159.'); });
+}
+window.addEventListener('resize', function(){ if (!DATA) return; if (MENU === 'beranda') pasangKartu(); if (MENU === 'brosur') skalaBrosur(); });
+function gambarGrafik(musimList, per){
+  if (!window.Chart || !el('c1')) return;
+  var ink = '#6B5568';
+  CHARTS.push(new Chart(el('c1'), { type: 'bar', data: { labels: musimList.length ? musimList : ['-'], datasets: [{ data: musimList.length ? musimList.map(function(k){ return per[k]; }) : [0], backgroundColor: '#8E0A80', borderRadius: 4, maxBarThickness: 28 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: ink } }, y: { beginAtZero: true, grid: { color: 'rgba(107,85,104,.15)' }, ticks: { color: ink, precision: 0 } } } } }));
+  var s = { Berangkat: 0, Terdaftar: 0, Batal: 0 };
+  DATA.rows.forEach(function(x){ if (x.status === 'Berangkat') s.Berangkat++; else if (x.status === 'Batal') s.Batal++; else if (x.status) s.Terdaftar++; });
+  var warna = ['#2a78d6', '#eda100', '#9a9a94'], nama = ['Berangkat', 'Terdaftar', 'Batal'], nilai = [s.Berangkat, s.Terdaftar, s.Batal];
+  CHARTS.push(new Chart(el('c2'), { type: 'doughnut', data: { labels: nama, datasets: [{ data: nilai, backgroundColor: warna, borderWidth: 2, borderColor: '#fff' }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { display: false } } } }));
+  el('lg2').innerHTML = nama.map(function(n, i){ return '<span><i style="background:' + warna[i] + '"></i>' + n + ' ' + nilai[i] + '</span>'; }).join('');
+}
+
+// ===== KEMITRAAN =====
+function tautanPedoman(p){
+  var u = aman(p.link);
+  return '<div class="kartu2"><h3>' + esc(p.judul) + '</h3>' + (p.kode ? '<span class="chip">' + esc(p.kode) + '</span>' : '') +
+    '<p class="kecil" style="margin:8px 0">' + esc(p.ringkasan) + '</p>' +
+    (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener"><button>Baca dokumen</button></a>' : '<span class="kecil">Tautan dokumen segera tersedia.</span>') + '</div>';
+}
+function rKemitraan(isi){
+  var r = DATA, m = r.mitra, k = r.kemitraan || {}, resmi = r.resmi, h = '';
+  h += '<h2>Kemitraan saya</h2><div class="dua2">';
+  // status
+  var berlaku = '-', sisaTxt = '';
+  if (m.berlakuIso) { var sisa = hari(r.hariIni, m.berlakuIso); berlaku = tglPanjang(m.berlakuIso); sisaTxt = sisa < 0 ? 'sudah lewat ' + (-sisa) + ' hari' : sisa + ' hari lagi'; }
+  var tr = terakhirBerangkat(), batas = '', sisaAktif = '';
+  if (tr) { batas = tambahBulan(tr, 12); var sa = hari(r.hariIni, batas); sisaAktif = sa < 0 ? 'terlampaui' : sa + ' hari lagi'; }
+  h += '<div class="kartu2"><h3>Status</h3>' +
+    '<div class="baris2"><span>Jenis mitra</span><b>' + esc(m.jenis || '-') + '</b></div>' +
+    '<div class="baris2"><span>Status</span><b>' + esc(m.status) + '</b></div>' +
+    '<div class="baris2"><span>PKS dan kartu berlaku sampai</span><b>' + esc(berlaku) + (sisaTxt ? '<br><span class="kecil">' + sisaTxt + '</span>' : '') + '</b></div>' +
+    (r.beku ? '' : '<div class="baris2"><span>Keberangkatan terakhir</span><b>' + (tr ? esc(tglPanjang(tr)) : '-') + '</b></div>' +
+    '<div class="baris2"><span>Batas keaktifan (12 bulan)</span><b>' + (batas ? esc(tglPanjang(batas)) + '<br><span class="kecil">' + sisaAktif + '</span>' : '-') + '</b></div>') +
+    '<p class="kecil" style="margin:10px 0 0">Mitra tanpa jamaah berangkat selama 12 bulan berstatus Tidak Aktif.</p></div>';
+  // ketentuan / perolehan
+  if (resmi) {
+    h += '<div class="kartu2"><h3>Ketentuan Mitra Resmi</h3>' +
+      '<div class="baris2"><span>Deposit</span><b>' + (k.deposit ? rp(k.deposit) : 'Rp 10.000.000 (ketentuan PKS)') + '</b></div>' +
+      '<ul class="rapi"><li>Harga putus lewat invoice; invoice dibayar paling lambat 3 hari kerja.</li><li>Uang jamaah hanya boleh diterima di rekening atas nama sendiri yang didaftarkan ke Farfaza.</li><li>Imbalan dari selisih harga jual dan harga putus, serta Layanan Daerah Mitra.</li><li>Pembekalan minimal ' + r.cfg.targetPembekalan + ' kali per bulan.</li><li>Dilarang memasarkan produk umrah penyelenggara lain selama PKS berlaku.</li></ul></div>';
+  } else {
+    var mulai = k.pksMulai || (m.berlakuIso ? tambahBulan(m.berlakuIso, -12) : '');
+    var nU = 0, nH = 0;
+    if (!r.beku) r.rows.forEach(function(x){ if (x.status !== 'Berangkat' || !x.urut || x.urut > r.hariIni || (mulai && x.urut < mulai)) return; if (/umr/i.test(x.jenis)) nU++; else if (/haj/i.test(x.jenis)) nH++; });
+    var sisaKursi = r.cfg.kelipatan - (nU % r.cfg.kelipatan);
+    h += '<div class="kartu2"><h3>Perolehan Mitra Referensi (estimasi)</h3>' +
+      '<div class="baris2"><span>Umrah berangkat sejak ' + (mulai ? esc(tglPanjang(mulai)) : 'awal PKS') + '</span><b>' + nU + ' jamaah</b></div>' +
+      '<div class="baris2"><span>Fee umrah (' + rp(r.cfg.feeUmrah) + ' per jamaah)</span><b>' + rp(nU * r.cfg.feeUmrah) + '</b></div>' +
+      '<div class="baris2"><span>Kursi gratis diperoleh</span><b>' + Math.floor(nU / r.cfg.kelipatan) + ' kursi</b></div>' +
+      '<div class="prog"><i style="width:' + ((nU % r.cfg.kelipatan) / r.cfg.kelipatan * 100) + '%"></i></div>' +
+      '<div class="kecil">' + sisaKursi + ' jamaah lagi untuk kursi gratis berikutnya (kelipatan ' + r.cfg.kelipatan + ')</div>' +
+      '<div class="baris2" style="margin-top:8px"><span>Haji berangkat (USD ' + r.cfg.feeHajiUsd.toLocaleString('id-ID') + ' per jamaah)</span><b>' + nH + ' jamaah</b></div>' +
+      '<p class="kecil" style="margin:8px 0 0">Fee dan kursi gratis tidak saling meniadakan. Angka ini perkiraan dari data keberangkatan; perhitungan resmi dan pembayaran dilakukan Farfaza. Pembekalan minimal ' + r.cfg.targetPembekalan + ' kali per bulan.</p></div>';
+  }
+  h += '</div>';
+  var pd = r.pedoman || [];
+  h += '<h2>Pedoman dan SOP terkait</h2>' + (pd.length ? '<div class="brgrid">' + pd.map(tautanPedoman).join('') + '</div>' : '<div class="kotak kecil">Daftar pedoman belum diisi.</div>');
+  h += '<div class="catatan">Isi PKS yang berlaku adalah dokumen yang Anda tandatangani. Bila ada perbedaan, PKS yang berlaku.</div>';
+  isi.innerHTML = h;
+}
+
+
+// manifest jamaah per keberangkatan (kolom hanya tampil bila ada isinya)
+var MANI = {};
+function kolManifest(list){
+  var k = [['nama','Nama'],['id','ID'],['gen','L/P'],['umur','Umur'],['hp','No. HP'],['paspor','Paspor'],['maskapai','Maskapai'],['kali','Sudah berangkat']];
+  if (DATA.tipe === 'admin') k.splice(1, 0, ['kode', 'Mitra']);
+  return k.filter(function(c){ return c[0] === 'nama' || list.some(function(x){ return x[c[0]]; }); });
+}
+function manifest(list, t){
+  var ls = list.slice().sort(function(a, b){ return a.nama.localeCompare(b.nama); }), kk = kolManifest(ls);
+  MANI[t] = { ls: ls, kk: kk };
+  return '<div class="tabelwrap" style="margin-top:8px"><table style="min-width:0"><thead><tr><th>No</th>' + kk.map(function(c){ return '<th>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    ls.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td>' + kk.map(function(c){ return '<td>' + esc(x[c[0]] || '') + '</td>'; }).join('') + '</tr>'; }).join('') +
+    '</tbody></table></div><div style="margin-top:8px"><button type="button" onclick="unduhManifest(\'' + t + '\')">Unduh CSV</button></div>';
+}
+function unduhManifest(t){
+  var m = MANI[t]; if (!m) return;
+  var q = function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+  var csv = [['No'].concat(m.kk.map(function(c){ return c[1]; })).map(q).join(',')].concat(m.ls.map(function(x, i){ return [i + 1].concat(m.kk.map(function(c){ return x[c[0]] || ''; })).map(q).join(','); })).join('\r\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'manifest-' + t + '.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+// ===== KEBERANGKATAN =====
+function rKeberangkatan(isi){
+  var r = DATA, g = grupKeberangkatan(), jad = {};
+  r.jadwal.forEach(function(j){ jad[j.iso] = j; });
+  var tanggal = {}; Object.keys(g).forEach(function(k){ tanggal[k] = 1; });
+  r.jadwal.forEach(function(j){ tanggal[j.iso] = 1; });
+  var semua = Object.keys(tanggal).sort();
+  var akan = semua.filter(function(t){ return t >= r.hariIni; }), lalu = semua.filter(function(t){ return t < r.hariIni && g[t]; }).reverse();
+  function kartu(t){
+    var j = jad[t], list = g[t] || [], d = hari(r.hariIni, t);
+    var when = d === 0 ? 'Hari ini' : d > 0 ? 'H-' + d : (-d) + ' hari lalu';
+    var jenis = {}; list.forEach(function(x){ if (x.jenis) jenis[x.jenis] = 1; });
+    var nama = list.map(function(x){ return esc(x.nama); }).join(', ');
+    return '<div class="kartu2"><div style="display:flex;justify-content:space-between;gap:8px"><h3>' + esc(tglPanjang(t)) + '</h3><span class="lencana">' + when + '</span></div>' +
+      (j && j.program ? '<div class="kecil">' + esc(j.program) + '</div>' : (Object.keys(jenis).length ? '<div class="kecil">' + esc(Object.keys(jenis).join(', ')) + '</div>' : '')) +
+      (j ? '<div class="baris2" style="margin-top:6px"><span>Tour leader</span><b>' + esc(j.tl || '-') + '</b></div><div class="baris2"><span>Mutawif</span><b>' + esc(j.mutawif || '-') + '</b></div>' + (j.catatan ? '<div class="kecil" style="margin-top:6px">' + esc(j.catatan) + '</div>' : '') : '') +
+      (list.length ? '<div class="baris2"><span>' + (r.tipe === 'admin' ? 'Jumlah jamaah' : 'Jamaah Anda') + '</span><b>' + list.length + ' orang</b></div><details><summary>Lihat manifest</summary>' + manifest(list, t) + '</details>' : '<div class="kecil" style="margin-top:6px">Tidak ada jamaah tercatat di tanggal ini.</div>') + '</div>';
+  }
+  var h = '<h2>Keberangkatan mendatang</h2>' + (akan.length ? '<div class="brgrid">' + akan.map(kartu).join('') + '</div>' : '<div class="kotak kecil">Belum ada jadwal keberangkatan mendatang.</div>');
+  h += '<h2>Keberangkatan terakhir</h2>' + (lalu.length ? '<div class="brgrid" id="brLalu">' + lalu.slice(0, 8).map(kartu).join('') + '</div>' + (lalu.length > 8 ? '<div style="text-align:center;margin:12px 0"><button id="brSemua" type="button">Tampilkan semua (' + lalu.length + ' keberangkatan)</button></div>' : '') : '<div class="kotak kecil">Belum ada riwayat keberangkatan.</div>');
+  h += '<div class="catatan">Tour leader adalah mitra yang jamaahnya berangkat pada tanggal tersebut. Jadwal, tour leader, dan mutawif diisi admin Farfaza dan dapat berubah; konfirmasi final lewat WhatsApp resmi 0812-1371-1159.</div>';
+  isi.innerHTML = h;
+  var bs = el('brSemua');
+  if (bs) bs.onclick = function(){ el('brLalu').innerHTML = lalu.map(kartu).join(''); bs.parentNode.style.display = 'none'; };
+}
+
+// ===== JAMAAH =====
+function rJamaah(isi){
+  var ms = {}; DATA.rows.forEach(function(x){ if (x.musim) ms[x.musim] = 1; });
+  var opsiMusim = Object.keys(ms).sort(function(a, b){ return parseInt(b, 10) - parseInt(a, 10); });
+  isi.innerHTML = '<h2>Jamaah binaan</h2><div class="cari"><input id="cari" placeholder="Cari nama, nomor anggota, HP..." oninput="isiTabel()">' +
+    '<select id="fm" style="max-width:150px" onchange="isiTabel()"><option value="">Semua musim</option>' + opsiMusim.map(function(k){ return '<option>' + esc(k) + '</option>'; }).join('') + '</select>' +
+    '<select id="fs" style="max-width:150px" onchange="isiTabel()"><option value="">Semua status</option><option>Berangkat</option><option>Terdaftar</option><option>Lunas</option><option>Batal</option></select>' +
+    '<span class="kecil" id="jml"></span></div>' +
+    '<div class="tabelwrap"><table><thead><tr><th>No. anggota</th><th>Nama</th>' + (ADM() ? '<th>Mitra</th>' : '<th>NIK</th><th>No. HP</th><th>No. paspor</th>') + '<th>Sudah berangkat</th><th>Jenis</th><th>Tgl keberangkatan</th><th>Musim</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>' +
+    '<div class="catatan">' + (ADM() ? 'Tampilan admin tidak memuat NIK, HP, dan paspor. Data lengkap ada di Master Jamaah.' : 'NIK dan nomor paspor hanya tampil sebagian demi perlindungan data pribadi.') + '</div>';
+  isiTabel();
+}
+function isiTabel(){
+  var q = (el('cari').value || '').toUpperCase().replace(/\s+/g, ''), fm = el('fm').value, fs = el('fs').value;
+  var f = DATA.rows.filter(function(x){ return (!q || [x.id, x.nama, x.nik, x.hp, x.paspor, x.kode].join('|').toUpperCase().replace(/\s+/g, '').indexOf(q) >= 0) && (!fm || x.musim === fm) && (!fs || x.status === fs); });
+  el('jml').textContent = f.length + ' baris';
+  el('tb').innerHTML = f.map(function(x){ return '<tr><td>' + esc(x.id) + '</td><td>' + esc(x.nama) + '</td>' + (ADM() ? '<td>' + esc(x.kode || '-') + '</td>' : '<td>' + esc(x.nik || '-') + '</td><td>' + esc(x.hp || '-') + '</td><td>' + esc(x.paspor || '-') + '</td>') + '<td>' + esc(x.kali) + '</td><td>' + esc(x.jenis || '-') + '</td><td>' + esc(tglPendek(x.urut) || '-') + '</td><td>' + esc(x.musim || '-') + '</td><td class="st-' + esc(x.status) + '">' + esc(x.status || '-') + '</td></tr>'; }).join('') || '<tr><td colspan="9">Belum ada data.</td></tr>';
+}
+
+// ===== HARGA =====
+function rHarga(isi){
+  isi.innerHTML = '<h2>Daftar harga</h2><div id="harga"></div>';
+  renderHarga();
+}
+function bintang(n){ n = parseInt(n, 10) || 0; return n ? new Array(n + 1).join('★') : ''; }
+function barisList(t){ return String(t || '').split(/;|\n/).map(function(x){ return x.trim(); }).filter(String); }
+var KAMAR = [['quad', 'Quad · ber-4'], ['triple', 'Triple · ber-3'], ['double', 'Double · ber-2']];
+function pilihPaket(c, j){
+  [].forEach.call(document.querySelectorAll('.chip[data-c="' + c + '"]'), function(b){ b.classList.toggle('on', +b.getAttribute('data-p') === j); });
+  [].forEach.call(document.querySelectorAll('.pkp[data-c="' + c + '"]'), function(d){ d.style.display = +d.getAttribute('data-p') === j ? '' : 'none'; });
+}
+function renderHarga(){
+  var H = DATA.harga, box = el('harga'); if (!box) return;
+  if (!H || !H.items || !H.items.length) { box.innerHTML = '<div class="kotak kecil">' + esc((H && H.catatan) || 'Belum ada paket yang diposting Farfaza. Hubungi WhatsApp resmi 0812-1371-1159.') + '</div>'; return; }
+  var resmi = H.mode === 'resmi';
+  function tiles(p){
+    var t = KAMAR.filter(function(k){ return p[k[0]] && p[k[0]].harga; }).map(function(k){
+      return '<div class="kmr' + (k[0] === 'quad' ? ' on' : '') + '"><small>' + k[1] + '</small><b>' + rp(p[k[0]].harga) + '</b></div>';
+    }).join('');
+    return t ? '<div class="kmrgrid">' + t + '</div>' : '<div class="kecil" style="padding:8px 0">Harga menunggu konfirmasi admin Farfaza.</div>';
+  }
+  var h = '<div class="pkgrid">' + H.items.map(function(p){
+    var ya = barisList(p.termasuk), tdk = barisList(p.tidak);
+    function dt(j, l){ return l.length ? '<details><summary>' + j + ' (' + l.length + ')</summary><ul>' + l.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : ''; }
+    var ci = H.items.indexOf(p);
+    var chips = p.pakets.length > 1 ? '<div class="chips">' + p.pakets.map(function(q, j){ return '<button type="button" class="chip' + (j === 0 ? ' on' : '') + '" data-c="' + ci + '" data-p="' + j + '" onclick="pilihPaket(' + ci + ',' + j + ')">' + esc(q.nama) + '</button>'; }).join('') + '</div>' : '';
+    var pk = p.pakets.map(function(q, j){
+      function htl(l, n, hr, b){ return n ? '<div><span><small>' + l + (hr ? ' · ' + esc(hr) + ' hari' : '') + '</small><br><b>' + esc(n) + '</b></span><span class="bt">' + bintang(b) + '</span></div>' : ''; }
+      return '<div class="pkp" data-c="' + ci + '" data-p="' + j + '"' + (j === 0 ? '' : ' style="display:none"') + '><div class="pkn"><b>' + esc(q.nama) + '</b><span class="bt">' + bintang(q.bintangMakkah || q.bintangMadinah) + '</span></div>' +
+        ((q.hotelMadinah || q.hotelMakkah) ? '<div class="htl">' + htl('Madinah', q.hotelMadinah, q.hariMadinah, q.bintangMadinah) + htl('Makkah', q.hotelMakkah, q.hariMakkah, q.bintangMakkah) + '</div>' : '') + tiles(q) + '</div>';
+    }).join('');
+    return '<div class="pkc"><div class="hd">' + (p.label ? '<span class="lb">' + esc(p.label) + '</span>' : '') + '<div class="jd">' + esc(p.judul) + '</div></div>' +
+      '<div class="tg"><div><small>Berangkat</small>' + (p.iso ? esc(tglPendek(p.iso)) : 'Menyusul') + '</div><div><small>Maskapai</small>' + esc(p.maskapai || '-') + '</div><div><small>Durasi</small>' + esc(p.durasi || '-') + '</div></div>' +
+      '<div class="bd">' + chips + pk + (p.bonus ? '<div class="bonus">🎁 ' + esc(p.bonus) + '</div>' : '') + dt('Sudah termasuk', ya) + dt('Belum termasuk', tdk) +
+      (p.itinerary ? '<div><a class="itin" href="' + esc(p.itinerary) + '" target="_blank" rel="noopener">Lihat itinerary</a></div>' : '') + '</div></div>';
+  }).join('') + '</div>';
+  box.innerHTML = h + '<div class="catatan">' + (resmi ? 'Harga di atas adalah harga Mitra Resmi untuk Anda.' : 'Harga di atas adalah harga pusat Farfaza, sama dengan harga di Farfaza Jaya.') + ' Harga per orang dan dapat berubah; harga final dikonfirmasi admin. Paket yang tanggalnya sudah lewat otomatis tidak tampil.</div>';
+}
+
+// ===== BROSUR UNGGAHAN =====
+function kartuDokumen(list, admin){
+  if (!list.length) return '';
+  return '<div class="brgrid dokgrid">' + list.map(function(d, i){
+    var tombol = admin
+      ? '<a class="tbl l" href="' + esc(d.buka) + '" target="_blank" rel="noopener">Buka</a>' + (d.pdf ? '' : '<button onclick="aturArea(\'' + esc(d.id) + '\')">' + (d.stempel ? 'Ubah area nama' : 'Atur area nama') + '</button>') + '<button onclick="arsipDokumen(\'' + esc(d.id) + '\')">Arsipkan</button>'
+      : (d.stempel ? '<button class="utama" onclick="bukaStempel(\'' + esc(d.id) + '\')">Isi nama &amp; unduh</button>' : '<a class="tbl" href="' + esc(d.unduh) + '" target="_blank" rel="noopener">Unduh</a><a class="tbl l" href="' + esc(d.buka) + '" target="_blank" rel="noopener">Buka</a>');
+    return '<div class="kartu2 dok">' + (d.thumb ? '<img src="' + esc(d.thumb) + '" alt="' + esc(d.judul) + '" loading="lazy"' + (d.stempel && !admin ? ' onclick="bukaStempel(\'' + esc(d.id) + '\')" style="cursor:pointer"' : '') + '>' : '<div class="pdfbox">PDF</div>') +
+      '<h3 style="font-size:15px;margin:8px 0 2px">' + esc(d.judul) + '</h3>' +
+      (admin ? '<div class="kecil">Untuk: ' + esc(d.untuk === 'Semua' ? 'Semua mitra' : 'Mitra ' + d.untuk) + (d.waktu ? ' · ' + esc(d.waktu) : '') + (d.pdf ? ' · PDF (tanpa nama mitra)' : (d.stempel ? ' · area nama sudah diatur' : ' · belum ada area nama')) + '</div>' : '') +
+      '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">' + tombol + '</div></div>';
+  }).join('') + '</div>';
+}
+// ----- Gambar brosur unggahan + nama mitra
+var GAMBAR = {}, ED = null, STP = null;
+var WARNA_TXT = { putih: '#FFFFFF', gelap: '#2A0A2C', emas: '#E7C65A', ungu: '#7B1B7E' };
+var WARNA_LATAR = { '': 'transparent', ungu: '#7B1B7E', putih: '#FFFFFF', gelap: '#2A0A2C' };
+function ambilGambar(id, ok, gagal){
+  if (GAMBAR[id]) return ok(GAMBAR[id]);
+  google.script.run.withSuccessHandler(function(r){
+    var im = new Image(); im.onload = function(){ GAMBAR[id] = { img: im, area: r.area }; ok(GAMBAR[id]); }; im.onerror = function(){ gagal('Gambar tidak bisa dimuat.'); }; im.src = r.data;
+  }).withFailureHandler(function(e){ gagal(galatPesan(e)); }).ambilGambarDokumen(KRED.u, KRED.s, id);
+}
+function cetakArea(cv, im, area, nama, wa){
+  var s = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight)), W = Math.round(im.naturalWidth * s), H = Math.round(im.naturalHeight * s);
+  cv.width = W; cv.height = H; var c = cv.getContext('2d'); c.drawImage(im, 0, 0, W, H);
+  if (!area) return;
+  var bx = area.x * W, by = area.y * H, bw = area.w * W, bh = area.h * H;
+  if (area.latar) { c.fillStyle = WARNA_LATAR[area.latar]; c.fillRect(bx, by, bw, bh); }
+  var teks = String(nama || '').trim(), noWa = String(wa || '').trim() ? 'WA ' + String(wa).trim() : '';
+  if (!teks && !noWa) return;
+  c.fillStyle = WARNA_TXT[area.warna] || '#fff'; c.textBaseline = 'middle'; c.textAlign = area.rata === 'kiri' ? 'left' : 'center';
+  var pad = Math.min(bw, bh) * 0.08, tx = area.rata === 'kiri' ? bx + pad : bx + bw / 2, maxW = bw - pad * 2;
+  function muat(t, tebal, ukuran){ var u = ukuran; for (var k = 0; k < 40; k++) { c.font = (tebal ? '700 ' : '500 ') + u + 'px "DM Sans", Arial, sans-serif'; if (c.measureText(t).width <= maxW || u < 8) break; u *= 0.93; } return u; }
+  if (teks && noWa) {
+    var u1 = muat(teks, true, bh * 0.44), u2 = muat(noWa, false, Math.min(u1 * 0.82, bh * 0.36));
+    var tot = u1 * 1.1 + u2 * 1.1, y0 = by + (bh - tot) / 2;
+    c.font = '700 ' + u1 + 'px "DM Sans", Arial, sans-serif'; c.fillText(teks, tx, y0 + u1 * 0.55);
+    c.font = '500 ' + u2 + 'px "DM Sans", Arial, sans-serif'; c.fillText(noWa, tx, y0 + u1 * 1.1 + u2 * 0.55);
+  } else {
+    var t = teks || noWa, u = muat(t, !!teks, bh * 0.5); c.font = (teks ? '700 ' : '500 ') + u + 'px "DM Sans", Arial, sans-serif'; c.fillText(t, tx, by + bh / 2);
+  }
+}
+function bukaStempel(id){
+  var d = (DATA.dokumen || []).filter(function(x){ return x.id === id; })[0]; if (!d) return;
+  var pf = DATA.profil || {};
+  STP = { id: id, judul: d.judul, nama: pf.namaBrosur || (DATA.mitra && DATA.mitra.namaLengkap) || '', wa: pf.wa ? String(pf.wa).replace(/^62/, '0') : '' };
+  var host = el('stp'); if (!host) return;
+  host.innerHTML = '<div class="kotak"><h3 style="margin:0 0 8px;font-size:16px">' + esc(d.judul) + '</h3><div id="stpIsi" class="kecil">Memuat gambar...</div></div>';
+  host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  ambilGambar(id, function(g){
+    el('stpIsi').className = '';
+    el('stpIsi').innerHTML = '<div class="stpwrap"><canvas id="stpc" class="stpcv"></canvas><div>' +
+      '<label for="stpn" style="margin-top:0">Nama yang tampil</label><input id="stpn" maxlength="60" value="' + esc(STP.nama) + '" oninput="gambarStempel()">' +
+      '<label for="stpw">Nomor WhatsApp</label><input id="stpw" type="tel" inputmode="tel" maxlength="20" value="' + esc(STP.wa) + '" placeholder="0812-1234-5678" oninput="gambarStempel()">' +
+      '<div class="aksi" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="utama" onclick="unduhStempel()">Unduh PNG</button><button onclick="simpanStempelProfil()">Simpan sebagai profil saya</button><button onclick="tutupStempel()">Tutup</button></div>' +
+      '<div id="stpm" class="kecil" style="margin-top:8px"></div><p class="kecil" style="margin-top:10px">Isi paket, harga, dan hotel diatur admin Farfaza. Anda hanya mengubah nama dan nomor WhatsApp.</p></div></div>';
+    gambarStempel();
+  }, function(t){ el('stpIsi').className = 'galat'; el('stpIsi').textContent = t; });
+}
+function gambarStempel(){
+  var cv = el('stpc'); if (!cv || !STP) return; var g = GAMBAR[STP.id]; if (!g) return;
+  STP.nama = el('stpn').value; STP.wa = el('stpw').value;
+  var f = function(){ cetakArea(cv, g.img, g.area, STP.nama, STP.wa); };
+  try { document.fonts.load('700 20px "DM Sans"').then(f, f); } catch (e) { f(); }
+}
+function unduhStempel(){
+  var cv = el('stpc'); if (!cv) return;
+  cv.toBlob(function(b){
+    if (!b) { pesanSel('stpm', 'galat', 'Gambar belum bisa diunduh. Coba tangkap layar.'); return; }
+    var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'brosur-' + String(STP.judul || 'farfaza').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase() + '.png';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 2000);
+  }, 'image/png');
+}
+function simpanStempelProfil(){
+  pesanSel('stpm', 'kecil', 'Menyimpan...');
+  google.script.run.withSuccessHandler(function(){ DATA.profil = Object.assign(DATA.profil || {}, { namaBrosur: STP.nama, wa: String(STP.wa).replace(/[^0-9]/g, '').replace(/^0/, '62'), terisi: true }); BR = null; pesanSel('stpm', 'ok', 'Tersimpan sebagai profil Anda.'); })
+    .withFailureHandler(function(e){ pesanSel('stpm', 'galat', galatPesan(e)); }).simpanProfil(KRED.u, KRED.s, STP.nama, STP.wa);
+}
+function tutupStempel(){ STP = null; var h = el('stp'); if (h) h.innerHTML = ''; }
+// ----- Editor area nama (admin): seret kotak, tarik pojok kanan bawah untuk mengubah ukuran
+function pasangEditor(hostId, src, area){
+  var a = area || { x: 0.05, y: 0.9, w: 0.9, h: 0.07, warna: 'putih', rata: 'tengah', latar: '' };
+  ED = { area: JSON.parse(JSON.stringify(a)) };
+  var host = el(hostId);
+  function opsi(nama, dict, nilai){ return '<select id="ed_' + nama + '" onchange="ubahEditor()">' + dict.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === nilai ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; }
+  host.innerHTML = '<p class="kecil" style="margin:6px 0 0">Tandai tempat nama dan nomor WhatsApp mitra akan muncul. Seret kotak kuning untuk memindahkan, tarik pojok kanan bawah untuk mengubah ukuran.</p>' +
+    '<div class="edimg" id="edimg"><img id="edpic" src="' + esc(src) + '" alt="Pratinjau brosur" draggable="false"><div class="edbox" id="edbox"><b id="edn">NAMA MITRA</b><small id="edw">WA 0812-3456-7890</small><i class="edh" id="edh"></i></div></div>' +
+    '<div class="grid-form"><div><label for="ed_warna">Warna tulisan</label>' + opsi('warna', [['putih', 'Putih'], ['gelap', 'Gelap'], ['emas', 'Emas'], ['ungu', 'Ungu']], a.warna) + '</div>' +
+    '<div><label for="ed_rata">Posisi teks</label>' + opsi('rata', [['tengah', 'Tengah'], ['kiri', 'Rata kiri']], a.rata) + '</div>' +
+    '<div><label for="ed_latar">Latar kotak</label>' + opsi('latar', [['', 'Tanpa latar (area sudah kosong)'], ['ungu', 'Ungu'], ['putih', 'Putih'], ['gelap', 'Gelap']], a.latar) + '</div></div>';
+  var box = el('edbox'), wrap = el('edimg'), mode = '', sx = 0, sy = 0, s0 = null;
+  box.addEventListener('pointerdown', function(e){ mode = e.target.id === 'edh' ? 'size' : 'move'; sx = e.clientX; sy = e.clientY; s0 = JSON.parse(JSON.stringify(ED.area)); box.setPointerCapture(e.pointerId); e.preventDefault(); });
+  box.addEventListener('pointermove', function(e){
+    if (!mode) return; var r = wrap.getBoundingClientRect(), dx = (e.clientX - sx) / r.width, dy = (e.clientY - sy) / r.height, A = ED.area;
+    if (mode === 'move') { A.x = Math.max(0, Math.min(1 - s0.w, s0.x + dx)); A.y = Math.max(0, Math.min(1 - s0.h, s0.y + dy)); }
+    else { A.w = Math.max(0.08, Math.min(1 - s0.x, s0.w + dx)); A.h = Math.max(0.025, Math.min(1 - s0.y, s0.h + dy)); }
+    gambarEditor();
+  });
+  var selesai = function(){ mode = ''; }; box.addEventListener('pointerup', selesai); box.addEventListener('pointercancel', selesai);
+  var pic = el('edpic'); pic.addEventListener('load', gambarEditor); gambarEditor();
+}
+function ubahEditor(){ ED.area.warna = el('ed_warna').value; ED.area.rata = el('ed_rata').value; ED.area.latar = el('ed_latar').value; gambarEditor(); }
+function gambarEditor(){
+  var A = ED && ED.area, box = el('edbox'), wrap = el('edimg'); if (!A || !box) return;
+  box.style.left = A.x * 100 + '%'; box.style.top = A.y * 100 + '%'; box.style.width = A.w * 100 + '%'; box.style.height = A.h * 100 + '%';
+  box.style.background = A.latar ? WARNA_LATAR[A.latar] : 'rgba(231,198,90,.18)'; box.style.color = WARNA_TXT[A.warna] || '#fff'; box.style.textAlign = A.rata === 'kiri' ? 'left' : 'center';
+  box.style.padding = '0 ' + Math.round(wrap.clientWidth * A.w * 0.03) + 'px';
+  var hpx = wrap.clientWidth * (el('edpic').naturalHeight / Math.max(1, el('edpic').naturalWidth)) * A.h;
+  el('edn').style.fontSize = Math.max(8, hpx * 0.42) + 'px'; el('edw').style.fontSize = Math.max(7, hpx * 0.3) + 'px';
+}
+function aturArea(id){
+  pesanSel('brMsg', 'kecil', 'Memuat gambar...');
+  ambilGambar(id, function(g){
+    pesanSel('brMsg', 'kecil', '');
+    var d = (DATA.dokumen || []).filter(function(x){ return x.id === id; })[0] || {};
+    el('edslot').innerHTML = '<div class="kotak"><h3 style="margin:0;font-size:15px">Area nama: ' + esc(d.judul || '') + '</h3><div id="edhost"></div><div class="aksi" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="utama" onclick="simpanArea(\'' + esc(id) + '\')">Simpan area</button><button onclick="el(\'edslot\').innerHTML=\'\'">Batal</button><span id="edm" class="kecil"></span></div></div>';
+    pasangEditor('edhost', g.img.src, g.area);
+    el('edslot').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, function(t){ pesanSel('brMsg', 'galat', t); });
+}
+function simpanArea(id){
+  pesanSel('edm', 'kecil', 'Menyimpan...');
+  google.script.run.withSuccessHandler(function(l){ DATA.dokumen = l; delete GAMBAR[id]; if (MENU === 'brosur') rBrosurAdmin(el('isi')); pesanSel('brMsg', 'ok', 'Area nama tersimpan. Mitra langsung memakainya.'); })
+    .withFailureHandler(function(e){ pesanSel('edm', 'galat', galatPesan(e)); }).adminSimpanAreaDokumen(KRED.u, KRED.s, id, JSON.stringify(ED.area));
+}
+function rBrosurAdmin(isi){
+  var all = DATA.dokumen || [];
+  function grup(judul, f){ var l = all.filter(f); return '<h3 style="margin:16px 0 6px;font-size:15px">' + judul + ' (' + l.length + ')</h3>' + (l.length ? kartuDokumen(l, true) : '<div class="kotak kecil">Belum ada.</div>'); }
+  isi.innerHTML = '<h2>Brosur unggahan</h2><div id="brMsg" class="kecil" style="margin:0 0 6px"></div><p class="kecil" style="margin:-4px 0 10px">Unggah brosur jadi (PNG, JPG, WEBP, atau PDF; maksimal sekitar 6 MB). Sisakan ruang kosong untuk nama, lalu tandai tempatnya di pratinjau; mitra hanya mengisi nama dan nomor WhatsApp. Pilih untuk siapa brosur ditampilkan. Brosur yang dibuat otomatis dari paket tayang ada di menu Harga.</p>' +
+    '<div class="kotak"><div class="grid-form"><div><label for="ud_j">Judul brosur</label><input id="ud_j" maxlength="100" placeholder="mis. Brosur Awal Ramadan 2027"></div>' +
+    '<div><label for="ud_u">Ditampilkan untuk</label><select id="ud_u"><option value="Resmi">Mitra Resmi saja</option><option value="Referensi">Mitra Referensi saja</option><option value="Semua">Semua mitra</option></select></div></div>' +
+    '<label for="ud_f">File</label><input id="ud_f" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" onchange="pilihFileBrosur()"><div id="ud_ed"></div>' +
+    '<div class="aksi" style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="ud_b" class="utama" onclick="unggahDokumen()">Unggah dan tayangkan</button><span id="ud_m" class="kecil"></span></div></div>' +
+    '<div id="edslot"></div>' + grup('Untuk Mitra Resmi', function(d){ return d.untuk === 'Resmi'; }) + grup('Untuk Mitra Referensi', function(d){ return d.untuk === 'Referensi'; }) + grup('Untuk semua mitra', function(d){ return d.untuk === 'Semua'; });
+}
+function pilihFileBrosur(){
+  var f = el('ud_f').files[0], host = el('ud_ed'); ED = null; host.innerHTML = '';
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { host.innerHTML = '<p class="kecil">PDF hanya bisa diunduh mitra apa adanya (tanpa nama mereka). Pakai PNG atau JPG kalau nama dan nomor mitra perlu muncul.</p>'; return; }
+  var rd = new FileReader(); rd.onload = function(){ pasangEditor('ud_ed', String(rd.result), null); }; rd.readAsDataURL(f);
+}
+function unggahDokumen(){
+  var f = el('ud_f').files[0], j = el('ud_j').value.trim(), u = el('ud_u').value;
+  if (!j) { pesanSel('ud_m', 'galat', 'Isi judul brosur.'); return; }
+  if (!f) { pesanSel('ud_m', 'galat', 'Pilih file dulu.'); return; }
+  if (f.size > 6.5 * 1024 * 1024) { pesanSel('ud_m', 'galat', 'File terlalu besar (maksimal sekitar 6,5 MB). Kecilkan dulu.'); return; }
+  var b = el('ud_b'); b.disabled = true; pesanSel('ud_m', 'kecil', 'Mengunggah...');
+  var rd = new FileReader();
+  rd.onload = function(){
+    var data = String(rd.result).split(',')[1] || '';
+    google.script.run.withSuccessHandler(function(l){ DATA.dokumen = l; if (MENU === 'brosur') rBrosurAdmin(el('isi')); pesanSel('ud_m', 'ok', 'Terunggah dan tayang.'); })
+      .withFailureHandler(function(e){ b.disabled = false; pesanSel('ud_m', 'galat', galatPesan(e)); })
+      .adminUnggahDokumen(KRED.u, KRED.s, j, u, f.name, f.type, data, ED ? JSON.stringify(ED.area) : '');
+  };
+  rd.onerror = function(){ b.disabled = false; pesanSel('ud_m', 'galat', 'File tidak bisa dibaca.'); };
+  rd.readAsDataURL(f);
+}
+function arsipDokumen(id){
+  if (!yakin('brs' + id, 'brMsg', 'Arsipkan brosur ini? File dihapus dari tampilan mitra.')) return;
+  google.script.run.withSuccessHandler(function(l){ DATA.dokumen = l; if (MENU === 'brosur') rBrosurAdmin(el('isi')); })
+    .withFailureHandler(function(e){ alert(galatPesan(e)); })
+    .adminStatusDokumen(KRED.u, KRED.s, id, 'Arsip');
+}
+
+// ===== BROSUR =====
+var HOOK = [
+  'Tenang beribadah, urusan lainnya kami dampingi.',
+  'Biaya jelas, jadwal pasti, izin resmi.',
+  'Gerbang Menuju Baitullah sejak 1997.',
+  'Umrah bersama pembimbing berpengalaman.'
+];
+function hargaDasar(p){
+  var H = DATA.harga; if (!p) return 0;
+  return p.jual || 0;
+}
+function fotoUrl(u){
+  u = String(u || '').trim(); if (!u) return '';
+  var m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) || u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/);
+  if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w900';
+  return /^https:\/\//i.test(u) ? u : '';
+}
+var BRL = [];
+function ratakanBrosur(){
+  BRL = [];
+  ((DATA.harga && DATA.harga.items) || []).forEach(function(c){ (c.pakets || []).forEach(function(q){ BRL.push({ c: c, q: q }); }); });
+}
+function brosurItem(){
+  var e = BRL[BR.i]; if (!e) return {};
+  var c = e.c, q = e.q, k = e.q[BR.kamar] && e.q[BR.kamar].harga ? BR.kamar : 'quad';
+  var v = q[k] || {};
+  return { paket: q.nama, judul: c.judul, headline: c.headline || c.judul, program: c.program, kota: c.kota, iso: c.iso, durasi: c.durasi, maskapai: c.maskapai, termasuk: c.termasuk, foto: c.foto,
+    hotelMadinah: q.hotelMadinah, hotelMakkah: q.hotelMakkah, hariMadinah: q.hariMadinah, hariMakkah: q.hariMakkah, bintangMadinah: q.bintangMadinah, bintangMakkah: q.bintangMakkah, fotoMadinah: q.fotoMadinah, fotoMakkah: q.fotoMakkah,
+    jual: v.harga || 0, kamar: k };
+}
+function rBrosur(isi){
+  var H = DATA.harga, pf = DATA.profil || {};
+  ratakanBrosur();
+  var dok = kartuDokumen(DATA.dokumen || [], false);
+  if (!BRL.length) { isi.innerHTML = '<div id="stp"></div><h2>Brosur</h2>' + (dok || '<div class="kotak kecil">Belum ada brosur. Brosur muncul otomatis begitu admin Farfaza menayangkan paket keberangkatan.</div>'); return; }
+  if (!BR) BR = { i: 0, kamar: 'quad', nama: pf.namaBrosur || DATA.mitra.namaLengkap || '', wa: pf.wa ? String(pf.wa).replace(/^62/, '0') : '' };
+  if (BR.i >= BRL.length) BR.i = 0;
+  var sedia = KAMAR.filter(function(k){ var q = BRL[BR.i].q[k[0]]; return q && q.harga; });
+  var h = '<div id="stp"></div>' + (dok ? '<h2>Brosur siap pakai</h2>' + dok : '') + '<h2>Brosur saya</h2><p class="kecil" style="margin:-4px 0 10px">Brosur dibuat admin Farfaza. Harga sesuai ketentuan untuk Anda; Anda cukup mengisi nama dan nomor WhatsApp yang mau dibagikan.</p>';
+  h += '<div class="brwrap"><div class="brform kotak">' +
+    '<label for="bp" style="margin-top:0">Pilih brosur</label><select id="bp" onchange="gantiPaket()">' + BRL.map(function(e, i){ return '<option value="' + i + '"' + (i === BR.i ? ' selected' : '') + '>' + esc(e.c.judul + ' · ' + e.q.nama) + '</option>'; }).join('') + '</select>' +
+    (sedia.length > 1 ? '<label for="bk">Tipe kamar yang dicantumkan</label><select id="bk" onchange="gantiPaket()">' + sedia.map(function(k){ return '<option value="' + k[0] + '"' + (k[0] === BR.kamar ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select>' : '') +
+    '<label for="bnm">Nama yang tampil di brosur</label><input id="bnm" maxlength="80" value="' + esc(BR.nama) + '" oninput="ubahBr()">' +
+    '<label for="bwa">Nomor WhatsApp</label><input id="bwa" inputmode="tel" value="' + esc(BR.wa) + '" placeholder="0812-1234-5678" oninput="ubahBr()">' +
+    '<div class="aksi" style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><button onclick="simpanBrProfil()" id="bsp">Simpan sebagai profil saya</button><span id="bpm" class="kecil"></span></div>' +
+    '<p class="kecil" style="margin:12px 0 0">Harga, hotel, dan isi paket diatur admin Farfaza dan ikut berubah otomatis bila admin memperbaruinya.</p></div>' +
+    '<div class="brprev"><div id="brbox"></div><div class="btn"><button class="utama" onclick="unduhBrosur()">Unduh brosur (PNG)</button></div></div></div>';
+  isi.innerHTML = h;
+  gambarBrosur();
+}
+function gantiPaket(){ BR.i = Number(el('bp').value); var k = el('bk'); if (k) BR.kamar = k.value; if (!BRL[BR.i].q[BR.kamar] || !BRL[BR.i].q[BR.kamar].harga) BR.kamar = 'quad'; rBrosur(el('isi')); }
+function ubahBr(){ BR.nama = el('bnm').value; BR.wa = el('bwa').value; gambarBrosur(); }
+function simpanBrProfil(){
+  var b = el('bsp'); b.disabled = true; pesanSel('bpm', 'kecil', 'Menyimpan...');
+  google.script.run.withSuccessHandler(function(){ b.disabled = false; DATA.profil = Object.assign(DATA.profil || {}, { namaBrosur: BR.nama, wa: String(BR.wa).replace(/[^0-9]/g, '').replace(/^0/, '62'), terisi: true }); pesanSel('bpm', 'ok', 'Tersimpan di Profil.'); })
+    .withFailureHandler(function(e){ b.disabled = false; pesanSel('bpm', 'galat', galatPesan(e)); })
+    .simpanProfil(KRED.u, KRED.s, BR.nama, BR.wa);
+}
+function daftarBaris(t){ return String(t || '').split(/;|\n/).map(function(x){ return x.trim(); }).filter(String).slice(0, 8); }
+function gambarBrosur(){
+  var p = brosurItem(), K = FarfazaKartu;
+  var wa = String(BR.wa || '').replace(/[^0-9]/g, '').replace(/^62/, '0'); if (wa.length > 8) wa = wa.replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3');
+  var kata = String(p.headline || p.judul || p.paket || '').trim().split(/\s+/), cut = Math.ceil(kata.length / 2);
+  var hl = kata.slice(0, cut).join(' ') + (kata.length > 1 ? '<b>' + esc(kata.slice(cut).join(' ')) + '</b>' : '');
+  if (kata.length > 1) hl = esc(kata.slice(0, cut).join(' ')) + '<b>' + esc(kata.slice(cut).join(' ')) + '</b>'; else hl = esc(kata[0] || '');
+  var fu = fotoUrl(p.foto), fm = fotoUrl(p.fotoMadinah), fk = fotoUrl(p.fotoMakkah);
+  function bg(u){ return u ? ' style="background-image:url(\'' + esc(u) + '\')"' : ''; }
+  function ph(l, n, hr, b){ return '<div class="ht' + (l === 'm' ? (fm ? '' : ' kosong') : (fk ? '' : ' kosong')) + '"' + bg(l === 'm' ? fm : fk) + '><span><b>' + esc(n || '-') + '</b>' + (l === 'm' ? 'Madinah' : 'Makkah') + (hr ? ' · ' + esc(hr) + ' hari' : '') + (b ? ' · ' + bintang(b) : '') + '</span></div>'; }
+  function baris(l, v){ return v ? '<div><span><small>' + l + '</small><b>' + esc(v) + '</b></span></div>' : ''; }
+  var ya = daftarBaris(p.termasuk), harga = p.jual || 0;
+  var html = '<div class="bk" id="brosur">' +
+    '<div class="hero"' + bg(fu) + '><img src="' + esc(K.logo) + '" alt="Farfaza"><div class="hl">' + hl + '</div></div>' +
+    '<div class="pil">' + (p.program ? '<span class="p1">' + esc(p.program) + '</span>' : '') + '<span class="p2">' + esc([p.durasi, p.maskapai].filter(String).join(' • ')) + (p.iso ? ' • ' + esc(tglPanjang(p.iso)) : '') + '</span></div>' +
+    '<div class="dua2"><div class="bx pgm"><h4>Program</h4>' + baris('Keberangkatan', p.iso ? tglPanjang(p.iso) : '') + baris('Start', p.kota) + baris('Maskapai', p.maskapai) + baris('Durasi', p.durasi) + '</div>' +
+    '<div class="bx htl2"><h4>Hotel' + (p.paket ? ' · ' + esc(p.paket) : '') + '</h4>' + ph('m', p.hotelMadinah, p.hariMadinah, p.bintangMadinah) + ph('k', p.hotelMakkah, p.hariMakkah, p.bintangMakkah) + '</div></div>' +
+    '<div class="hg2"><div><small>Harga paket</small><div class="hr">' + (harga ? rp(harga) + '<i>/ jamaah</i>' : 'Hubungi kami') + '</div></div>' +
+    '<div><small>Harga termasuk</small><ul>' + (ya.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') || '<li>-</li>') + '</ul></div></div>' +
+    '<div class="kk"><div>Info &amp; pendaftaran<b>' + esc(BR.nama || DATA.mitra.namaLengkap) + '</b></div><div class="wa">' + (wa ? 'WA ' + esc(wa) : '') + '</div></div>' +
+    '<div class="iz">Program dan harga dapat berubah sesuai kondisi · ' + esc(K.perusahaan) + ' · ' + esc(K.izin) + '</div></div>';
+  el('brbox').innerHTML = html; skalaBrosur();
+}
+function skalaBrosur(){
+  var b = el('brosur'); if (!b) return;
+  var w = el('brbox').clientWidth || 360; b.style.setProperty('--bs', Math.max(7, Math.min(18, w / 30)) + 'px');
+}
+function unduhBrosur(){
+  var b = el('brosur'); if (!b) return;
+  var lama = b.style.getPropertyValue('--bs'); b.style.setProperty('--bs', '18px');   // ukuran tetap supaya hasil unduhan selalu tajam (540 x 675)
+  window.html2canvas(b, { backgroundColor: null, scale: 2, useCORS: true }).then(function(c){
+    var a = document.createElement('a'); a.download = 'brosur-' + DATA.mitra.kode + '-' + (brosurItem().iso || 'paket') + '.png'; a.href = c.toDataURL('image/png'); a.click();
+    b.style.setProperty('--bs', lama);
+  }).catch(function(){ b.style.setProperty('--bs', lama); alert('Brosur belum bisa diunduh. Coba tangkap layar.'); });
+}
+
+// ===== PEMBEKALAN =====
+function rPembekalan(isi){
+  var P = DATA.pembekalan || { items: [], target: 0, selesaiBulanIni: 0, bulan: '' };
+  var seri = []; P.items.forEach(function(x){ if (x.seri && seri.indexOf(x.seri) < 0) seri.push(x.seri); });
+  var persen = P.target ? Math.min(100, P.selesaiBulanIni / P.target * 100) : 0, cukup = P.target && P.selesaiBulanIni >= P.target;
+  var h = '<h2>Pembekalan</h2><div class="kartu2"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(P.bulan) + '</b><span>' + P.selesaiBulanIni + ' dari ' + P.target + ' pembekalan</span></div>' +
+    '<div class="prog"><i style="width:' + persen + '%;' + (cukup ? 'background:#1B6B33' : '') + '"></i></div>' +
+    '<div class="kecil">' + (cukup ? 'Target bulan ini sudah terpenuhi.' : 'Kewajiban Anda minimal ' + P.target + ' pembekalan per bulan. Tonton video atau baca carousel, lalu tekan "Tandai sudah ikut".') + '</div></div>';
+  if (seri.length > 1) h += '<div class="chips"><button class="' + (!FILTER_SERI ? 'on' : '') + '" onclick="filterSeri(\'\')">Semua</button>' + seri.map(function(s, i){ return '<button class="' + (FILTER_SERI === s ? 'on' : '') + '" onclick="filterSeri(' + i + ')">' + esc(s) + '</button>'; }).join('') + '</div>';
+  else h += '<div style="height:12px"></div>';
+  var tampilItems = P.items.map(function(x, i){ return { x: x, i: i }; }).filter(function(o){ return !FILTER_SERI || o.x.seri === FILTER_SERI; });
+  h += tampilItems.length ? '<div class="brgrid">' + tampilItems.map(function(o){ return kartuPembekalan(o.x, o.i); }).join('') + '</div>' : '<div class="kotak kecil">Materi pembekalan belum diisi. Hubungi WhatsApp resmi 0812-1371-1159.</div>';
+  h += '<div class="catatan">Video disimpan di YouTube dan carousel di tautan masing-masing, jadi portal tetap ringan. Pencatatan "sudah ikut" dilakukan oleh Anda sendiri dan dapat diperiksa Farfaza.</div>';
+  isi.innerHTML = h;
+}
+function filterSeri(i){
+  var P = DATA.pembekalan, seri = []; P.items.forEach(function(x){ if (x.seri && seri.indexOf(x.seri) < 0) seri.push(x.seri); });
+  FILTER_SERI = i === '' ? '' : seri[i]; rPembekalan(el('isi'));
+}
+function kartuPembekalan(x, i){
+  var u = aman(x.link), yid = ytId(x.link), video = /video/i.test(x.tipe);
+  var thumb = yid ? '<div class="thumb" style="background-image:url(https://img.youtube.com/vi/' + yid + '/mqdefault.jpg)" role="img" aria-label="Pratinjau video"></div>' : '<div class="thumb">' + (video ? 'Video' : 'Carousel') + '</div>';
+  return '<div class="kartu2">' + thumb + '<span class="chip">' + esc(video ? 'Video' : x.tipe) + '</span>' + (x.durasi ? '<span class="chip">' + esc(x.durasi) + '</span>' : '') +
+    '<h3 style="margin-top:8px">' + esc(x.no ? x.no + '. ' : '') + esc(x.judul) + '</h3><p class="kecil" style="margin:4px 0 10px">' + esc(x.ringkasan) + '</p>' +
+    '<div class="aksi" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+    (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener"><button>' + (video ? 'Tonton' : 'Buka') + '</button></a>' : '<span class="kecil">Tautan segera tersedia</span>') +
+    (x.bulanIni ? '<span class="tanda">Tercatat bulan ini ✓</span>' : (u ? '<button id="tp' + i + '" onclick="tandai(' + i + ')">Tandai sudah ikut</button>' : '')) + '</div>' +
+    (x.terakhir ? '<div class="kecil" style="margin-top:6px">Terakhir tercatat: ' + esc(tglPendek(x.terakhir)) + '</div>' : '') + '</div>';
+}
+function tandai(i){
+  var x = DATA.pembekalan.items[i], b = el('tp' + i); if (b) { b.disabled = true; b.textContent = 'Menyimpan...'; }
+  google.script.run.withSuccessHandler(function(p){ DATA.pembekalan = p; if (MENU === 'pembekalan') rPembekalan(el('isi')); })
+    .withFailureHandler(function(e){ if (b) { b.disabled = false; b.textContent = 'Tandai sudah ikut'; } alert(galatPesan(e)); })
+    .tandaiPembekalan(KRED.u, KRED.s, x.no);
+}
+
+// ===== PROFIL =====
+function rProfil(isi){
+  var pf = DATA.profil || {}, wa = String(pf.wa || '').replace(/^62/, '0');
+  var blokBrosur = DATA.tipe !== 'mitra' ? '' : '<div class="kotak"><h3 style="margin:0 0 4px;font-size:15px">Data untuk brosur</h3>' +
+    '<label for="pn1">Nama yang tampil di brosur</label><input id="pn1" value="' + esc(pf.namaBrosur || '') + '" maxlength="80">' +
+    '<label for="pw1">Nomor WhatsApp</label><input id="pw1" type="tel" inputmode="tel" value="' + esc(wa) + '" placeholder="0812-1234-5678">' +
+    '<button class="utama" id="bpf" onclick="simpanProfil()">Simpan</button><div id="gpf" class="kecil" style="margin-top:8px"></div></div>';
+  isi.innerHTML = '<h2>Profil</h2><div class="dua2">' + blokBrosur +
+    '<div class="kotak"><h3 style="margin:0 0 4px;font-size:15px">Ganti kata sandi</h3>' +
+    '<label for="ps1">Kata sandi baru (minimal 6 karakter)</label><input id="ps1" type="password" autocomplete="new-password">' +
+    '<label for="ps2">Ulangi kata sandi baru</label><input id="ps2" type="password" autocomplete="new-password">' +
+    '<button class="utama" id="bps" onclick="gantiSandi()">Ganti kata sandi</button><div id="gps" class="kecil" style="margin-top:8px"></div></div></div>';
+}
+function simpanProfil(){
+  var b = el('bpf'), g = el('gpf'); g.className = 'kecil'; g.textContent = ''; b.disabled = true; b.textContent = 'Menyimpan...';
+  google.script.run.withSuccessHandler(function(p){ DATA.profil = p; b.disabled = false; b.textContent = 'Simpan'; g.className = 'ok'; g.textContent = 'Tersimpan. Brosur akan memakai data ini.'; BR = null; })
+    .withFailureHandler(function(e){ b.disabled = false; b.textContent = 'Simpan'; g.className = 'galat'; g.textContent = galatPesan(e); })
+    .simpanProfil(KRED.u, KRED.s, el('pn1').value, el('pw1').value);
+}
+function gantiSandi(){
+  var a = el('ps1').value, c = el('ps2').value, b = el('bps'), g = el('gps'); g.className = 'kecil'; g.textContent = '';
+  if (a !== c) { g.className = 'galat'; g.textContent = 'Kata sandi baru dan ulangannya tidak sama.'; return; }
+  b.disabled = true; b.textContent = 'Menyimpan...';
+  google.script.run.withSuccessHandler(function(){ KRED.s = a; mulaiSesiBaru(); b.disabled = false; b.textContent = 'Ganti kata sandi'; el('ps1').value = ''; el('ps2').value = ''; g.className = 'ok'; g.textContent = 'Kata sandi diganti. Gunakan yang baru saat masuk berikutnya.'; })
+    .withFailureHandler(function(e){ b.disabled = false; b.textContent = 'Ganti kata sandi'; g.className = 'galat'; g.textContent = galatPesan(e); })
+    .gantiSandi(KRED.u, KRED.s, a);
+}
+
+// ===== ADMIN =====
+function targetDari(m){ return /RESMI/i.test(m.jenis) ? DATA.cfg.targetResmi : DATA.cfg.targetRef; }
+function ringkasMitra(){
+  var per = {};
+  DATA.daftarMitra.forEach(function(m){ per[m.kode] = { m: m, total: 0, berangkat: 0, akan: 0, terakhir: '', musimIni: 0 }; });
+  per['PST'] = per['PST'] || { m: { kode: 'PST', nama: 'Pusat (non-mitra)', jenis: 'Pusat', status: 'Aktif', berlakuIso: '' }, total: 0, berangkat: 0, akan: 0, terakhir: '', musimIni: 0 };
+  var ids = {}, terbaru = '';
+  DATA.rows.forEach(function(x){ if (x.musim && /umr/i.test(x.jenis) && x.status !== 'Batal' && parseInt(x.musim, 10) > (parseInt(terbaru, 10) || 0)) terbaru = x.musim; });
+  DATA.rows.forEach(function(x){
+    var p = per[x.kode] || (per[x.kode] = { m: { kode: x.kode, nama: x.kode, jenis: '-', status: '-', berlakuIso: '' }, total: 0, berangkat: 0, akan: 0, terakhir: '', musimIni: 0 });
+    var kunci = x.kode + '|' + x.id; if (!ids[kunci]) { ids[kunci] = 1; p.total++; }
+    if (x.status === 'Berangkat') { p.berangkat++; if (x.urut && x.urut <= DATA.hariIni && x.urut > p.terakhir) p.terakhir = x.urut; }
+    if (x.status === 'Terdaftar' || x.status === 'Lunas') p.akan++;
+    if (x.musim === terbaru && /umr/i.test(x.jenis) && x.status !== 'Batal') p.musimIni++;
+  });
+  return { per: per, terbaru: terbaru };
+}
+function rRingkasan(isi){
+  var R = ringkasMitra(), per = R.per, list = Object.keys(per).map(function(k){ return per[k]; });
+  var mitra = DATA.daftarMitra, aktif = mitra.filter(function(m){ return !/TIDAK/i.test(m.status); });
+  var resmi = mitra.filter(function(m){ return /RESMI/i.test(m.jenis); }).length, ref = mitra.filter(function(m){ return /REFERENSI/i.test(m.jenis); }).length;
+  var ids = {}; DATA.rows.forEach(function(x){ ids[x.id] = 1; });
+  var akan = DATA.rows.filter(function(x){ return x.status === 'Terdaftar' || x.status === 'Lunas'; }).length;
+  var musimIni = 0; list.forEach(function(p){ musimIni += p.musimIni; });
+  var penuh = aktif.filter(function(m){ return m.pembekalanBulanIni >= targetDari(m); }).length;
+  var h = '<h2>Ringkasan Farfaza</h2><div class="ubin">' +
+    '<div><small>Jamaah tercatat</small><b>' + Object.keys(ids).length + '</b></div>' +
+    '<div><small>Mitra aktif / total</small><b>' + aktif.length + ' / ' + mitra.length + '</b></div>' +
+    '<div><small>Resmi · Referensi</small><b>' + resmi + ' · ' + ref + '</b></div>' +
+    '<div><small>Akan berangkat</small><b>' + akan + '</b></div>' +
+    '<div><small>Umroh musim ' + esc(R.terbaru || '-') + '</small><b>' + musimIni + '</b></div>' +
+    '<div><small>Pembekalan ' + esc(DATA.bulan) + ' terpenuhi</small><b>' + penuh + ' / ' + aktif.length + '</b></div></div>';
+  // perhatian
+  var p = [];
+  var habis = mitra.filter(function(m){ return m.berlakuIso && !/TIDAK/i.test(m.status) && hari(DATA.hariIni, m.berlakuIso) <= 60; }).sort(function(a, b){ return a.berlakuIso.localeCompare(b.berlakuIso); });
+  if (habis.length) p.push('<b>PKS segera berakhir (≤ 60 hari):</b> ' + habis.map(function(m){ var d = hari(DATA.hariIni, m.berlakuIso); return esc(m.kode) + ' ' + esc(m.nama) + ' (' + (d < 0 ? 'lewat ' + (-d) : d) + ' hari)'; }).join(', '));
+  var hampir = list.filter(function(x){ return x.m.kode !== 'PST' && !/TIDAK/i.test(x.m.status) && x.terakhir && hari(DATA.hariIni, tambahBulan(x.terakhir, 12)) <= 90; });
+  if (hampir.length) p.push('<b>Mendekati tidak aktif (12 bulan tanpa berangkat, ≤ 90 hari):</b> ' + hampir.map(function(x){ var d = hari(DATA.hariIni, tambahBulan(x.terakhir, 12)); return esc(x.m.kode) + ' ' + esc(x.m.nama) + ' (' + (d < 0 ? 'terlewat ' + (-d) : d) + ' hari)'; }).join(', '));
+  var tanpa = list.filter(function(x){ return x.m.kode !== 'PST' && !/TIDAK/i.test(x.m.status) && !x.terakhir; });
+  if (tanpa.length) p.push('<b>Mitra aktif tanpa keberangkatan tercatat:</b> ' + tanpa.map(function(x){ return esc(x.m.kode) + ' ' + esc(x.m.nama); }).join(', '));
+  var sandiBelum = mitra.filter(function(m){ return m.sandi === 'default' || m.sandi === 'kosong'; });
+  var sandiSudah = mitra.filter(function(m){ return m.sandi === 'diganti'; }).length;
+  p.push('<b>Kata sandi:</b> ' + sandiSudah + ' dari ' + mitra.length + ' mitra sudah mengganti. Belum: ' + (sandiBelum.length ? sandiBelum.map(function(m){ return esc(m.kode) + (m.sandi === 'kosong' ? ' (kosong)' : ''); }).join(', ') : '-'));
+  var kurang = aktif.filter(function(m){ return m.pembekalanBulanIni < targetDari(m); });
+  if (kurang.length) p.push('<b>Pembekalan belum memenuhi target bulan ini:</b> ' + kurang.length + ' mitra (lihat menu Pembekalan)');
+  p.forEach(function(t){ h += '<div class="peringatan">' + t + '</div>'; });
+  h += '<div class="dua"><div class="grafik"><div class="jd">Jamaah umroh per musim (semua)</div><div style="position:relative;height:200px"><canvas id="c1" role="img" aria-label="Diagram batang jamaah umroh per musim"></canvas></div></div>' +
+    '<div class="grafik"><div class="jd">Status jamaah</div><div style="position:relative;height:130px"><canvas id="c2" role="img" aria-label="Diagram donat status jamaah"></canvas></div><div class="lgn" id="lg2"></div></div></div>' +
+    '<div class="grafik" style="margin-top:12px"><div class="jd">Jamaah per mitra (10 terbanyak)</div><div style="position:relative;height:' + (Math.min(10, list.length) * 28 + 30) + 'px"><canvas id="c3" role="img" aria-label="Diagram batang jamaah per mitra"></canvas></div></div>';
+  h += blokTopJamaah();
+  isi.innerHTML = h;
+  var perMusim = {}; DATA.rows.forEach(function(x){ if (x.musim && /umr/i.test(x.jenis) && x.status !== 'Batal') perMusim[x.musim] = (perMusim[x.musim] || 0) + 1; });
+  var ml = Object.keys(perMusim).sort(function(a, b){ return parseInt(a, 10) - parseInt(b, 10); }).slice(-6);
+  gambarGrafik(ml, perMusim);
+  var top = list.slice().sort(function(a, b){ return b.total - a.total; }).slice(0, 10);
+  if (window.Chart) CHARTS.push(new Chart(el('c3'), { type: 'bar', data: { labels: top.map(function(x){ return x.m.kode + ' ' + (x.m.nama || ''); }), datasets: [{ data: top.map(function(x){ return x.total; }), backgroundColor: '#8E0A80', borderRadius: 3, maxBarThickness: 18 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: 'rgba(107,85,104,.15)' }, ticks: { color: '#6B5568', precision: 0 } }, y: { grid: { display: false }, ticks: { color: '#6B5568' } } } } }));
+}
+function rMitra(isi){
+  var R = ringkasMitra(), per = R.per;
+  var list = Object.keys(per).map(function(k){ return per[k]; }).sort(function(a, b){ return b.total - a.total; });
+  var h = '<h2>Semua mitra</h2><div class="cari"><input id="cm" placeholder="Cari kode, nama, wilayah..." oninput="isiMitra()"><span class="kecil" id="jm"></span></div>' +
+    '<div class="tabelwrap"><table style="min-width:980px"><thead><tr><th>Kode</th><th>Nama</th><th>Jenis</th><th>Wilayah</th><th>Status</th><th>Berlaku sampai</th><th>Jamaah</th><th>Umroh musim ' + esc(R.terbaru || '-') + '</th><th>Akan berangkat</th><th>Berangkat terakhir</th><th>Pembekalan</th><th>Kata sandi</th></tr></thead><tbody id="tm"></tbody></table></div>' +
+    '<div class="catatan">Pembekalan = jumlah materi yang dicatat mitra bulan ini dibanding target jenisnya. Kolom Kata sandi hanya menampilkan status (isi sandi tidak ditampilkan). Jamaah dipetakan ke mitra dari kolom Agen Asal di Master Jamaah (cocok dengan kode atau nama mitra).</div>';
+  isi.innerHTML = h; window.__LM = list; isiMitra();
+}
+function isiMitra(){
+  var q = (el('cm').value || '').toUpperCase().replace(/\s+/g, '');
+  var f = window.__LM.filter(function(x){ return !q || [x.m.kode, x.m.nama, x.m.wilayah].join('|').toUpperCase().replace(/\s+/g, '').indexOf(q) >= 0; });
+  el('jm').textContent = f.length + ' mitra';
+  el('tm').innerHTML = f.map(function(x){
+    var m = x.m, pst = m.kode === 'PST', t = pst ? 0 : targetDari(m), sisa = m.berlakuIso ? hari(DATA.hariIni, m.berlakuIso) : null;
+    var warna = sisa !== null && sisa <= 60 ? ' style="color:#A0162B"' : '';
+    return '<tr><td>' + esc(m.kode) + '</td><td>' + esc(m.nama) + '</td><td>' + esc(m.jenis || '-') + '</td><td>' + esc(m.wilayah || '-') + '</td><td>' + esc(m.status) + '</td><td' + warna + '>' + (m.berlakuIso ? esc(tglPendek(m.berlakuIso)) : '-') + '</td><td>' + x.total + '</td><td>' + x.musimIni + '</td><td>' + x.akan + '</td><td>' + (x.terakhir ? esc(tglPendek(x.terakhir)) : '-') + '</td><td>' + (pst ? '-' : (m.pembekalanBulanIni || 0) + ' / ' + t) + '</td><td class="' + (m.sandi === 'diganti' ? 'st-Berangkat' : 'st-Terdaftar') + '">' + (m.sandi === 'diganti' ? 'Sudah ganti' : m.sandi === 'default' ? 'Belum (123)' : m.sandi === 'kosong' ? 'Belum diatur' : '-') + '</td></tr>';
+  }).join('') || '<tr><td colspan="12">Tidak ada.</td></tr>';
+}
+var FORM_PK = null;
+var HARGA_KEYS = { ref: ['quad', 'triple', 'double'], res: ['rQuad', 'rTriple', 'rDouble'] };
+function kosongPaket(){ return { nama: '', hotelMadinah: '', hariMadinah: '', bintangMadinah: '', hotelMakkah: '', hariMakkah: '', bintangMakkah: '', fotoMadinah: '', fotoMakkah: '', quad: '', triple: '', double: '', rQuad: '', rTriple: '', rDouble: '' }; }
+function formBaru(){ return { id: '', status: 'Aktif', label: '', judul: '', iso: '', maskapai: '', durasi: '', kota: 'Jakarta', termasuk: '', tidak: '', bonus: '', itinerary: '', headline: '', program: '', foto: '', tayangRef: false, tayangResmi: 'Tidak', kodes: [], pakets: [kosongPaket()] }; }
+function mulaiDari(p, k){ var q = (p.pakets || []).map(function(x){ return x[k]; }).filter(function(x){ return x > 0; }); return q.length ? 'mulai ' + rp(Math.min.apply(null, q)) : 'harga belum diisi'; }
+function ketResmi(p){ return p.tayangResmi === 'Semua' ? 'Tayang · semua Resmi' : p.tayangResmi === 'Pilih' ? 'Tayang · ' + ((p.kodes || []).join(', ') || '-') : 'Draft'; }
+function rHargaAdmin(isi){
+  var list = (DATA.harga && DATA.harga.paket) || [];
+  var h = '<h2>Paket &amp; harga</h2><p class="kecil" style="margin:-4px 0 10px">Satu kartu punya dua daftar harga: untuk Mitra Referensi dan untuk Mitra Resmi. Masing-masing ditayangkan sendiri-sendiri, jadi Anda bisa menayangkan ke Referensi dulu sementara harga Resmi masih disiapkan.</p>';
+  h += list.length ? '<div class="tabelwrap"><table style="min-width:900px"><thead><tr><th>Keberangkatan</th><th>Paket</th><th>Tgl</th><th>Mitra Referensi</th><th>Mitra Resmi</th><th></th></tr></thead><tbody>' +
+    list.map(function(p, i){ return '<tr><td>' + esc(p.judul) + (p.label ? '<div class="kecil">' + esc(p.label) + '</div>' : '') + '</td><td>' + esc((p.pakets || []).map(function(x){ return x.nama; }).join(', ') || '-') + '</td><td>' + (p.iso ? esc(tglPendek(p.iso)) : 'menyusul') + '</td>' +
+      '<td><span class="st-' + (p.tayangRef ? 'Tayang' : 'Draft') + '">' + (p.tayangRef ? 'Tayang' : 'Draft') + '</span><div class="kecil">' + mulaiDari(p, 'quad') + '</div></td>' +
+      '<td><span class="st-' + (p.tayangResmi !== 'Tidak' ? 'Tayang' : 'Draft') + '">' + esc(ketResmi(p)) + '</span><div class="kecil">' + mulaiDari(p, 'rQuad') + '</div></td>' +
+      '<td style="white-space:nowrap"><button onclick="editPaket(' + i + ')">Edit</button> <button onclick="toggleRef(' + i + ')">' + (p.tayangRef ? 'Turunkan Referensi' : 'Tayangkan Referensi') + '</button> <button onclick="toggleResmi(' + i + ')">' + (p.tayangResmi !== 'Tidak' ? 'Turunkan Resmi' : 'Tayangkan Resmi') + '</button> <button onclick="arsipPaket(' + i + ')">Arsipkan</button></td></tr>'; }).join('') + '</tbody></table></div>'
+    : '<div class="kotak"><div class="kecil" style="margin-bottom:8px">Belum ada kartu. Buat sendiri di form bawah, atau impor ketujuh jadwal dari Katalog Harga Umrah 2026–2027 (harga katalog masuk ke daftar Mitra Referensi; harga Mitra Resmi Anda isi sendiri).</div><button id="impBtn" onclick="imporKatalog()">Impor katalog 2026–2027 (Draft)</button> <span id="impMsg" class="kecil"></span></div>';
+  h += '<div id="pkMsg" class="kecil" style="margin:6px 0"></div>';
+  var f = FORM_PK || (FORM_PK = formBaru());
+  function inp(id, lbl, val, ph, tipe){ return '<div><label for="f_' + id + '">' + lbl + '</label><input id="f_' + id + '" type="' + (tipe || 'text') + '" value="' + esc(val == null ? '' : val) + '" placeholder="' + esc(ph || '') + '"></div>'; }
+  function blokHarga(i, q, grup, judul, ket){
+    var k = HARGA_KEYS[grup];
+    return '<div class="hgblok"><b>' + judul + '</b> <span class="kecil">' + ket + '</span><div class="grid-form">' +
+      inp('p' + i + '_' + k[0], 'Quad (Rp)', q[k[0]] || '', '', 'number') + inp('p' + i + '_' + k[1], 'Triple (Rp)', q[k[1]] || '', '', 'number') + inp('p' + i + '_' + k[2], 'Double (Rp)', q[k[2]] || '', '', 'number') + '</div>' +
+      '<div class="grid-form"><div><label for="s' + i + grup + 't">Selisih Triple dari Quad</label><input id="s' + i + grup + 't" type="number" placeholder="mis. 1500000"></div>' +
+      '<div><label for="s' + i + grup + 'd">Selisih Double dari Quad</label><input id="s' + i + grup + 'd" type="number" placeholder="mis. 3500000"></div>' +
+      '<div style="align-self:end"><button type="button" onclick="hitungKamar(' + i + ',\'' + grup + '\')">Isi Triple &amp; Double</button></div></div></div>';
+  }
+  h += '<h2>' + (f.id ? 'Edit kartu' : 'Kartu baru') + '</h2><div class="kotak"><div class="grid-form">' +
+    inp('label', 'Label kartu', f.label, 'mis. Tutup tahun di Tanah Suci') + inp('judul', 'Judul', f.judul, 'mis. 31 Desember 2026') +
+    inp('iso', 'Tanggal berangkat', f.iso, '', 'date') + inp('durasi', 'Durasi', f.durasi, 'mis. 9 hari') +
+    inp('maskapai', 'Maskapai', f.maskapai, 'mis. Lion Air') + inp('kota', 'Kota keberangkatan', f.kota, 'mis. Jakarta') + '</div>';
+  h += '<h3 style="margin:16px 0 4px;font-size:15px">Paket, hotel, dan harga</h3>';
+  f.pakets.forEach(function(q, i){
+    h += '<div class="pkp" style="margin:8px 0"><div class="grid-form">' +
+      inp('p' + i + '_nama', 'Nama paket', q.nama, 'mis. Saphire') + inp('p' + i + '_hotelMadinah', 'Hotel Madinah', q.hotelMadinah, '') + inp('p' + i + '_hariMadinah', 'Hari Madinah', q.hariMadinah, '3', 'number') + inp('p' + i + '_bintangMadinah', 'Bintang Madinah', q.bintangMadinah, '3-5', 'number') +
+      inp('p' + i + '_hotelMakkah', 'Hotel Makkah', q.hotelMakkah, '') + inp('p' + i + '_hariMakkah', 'Hari Makkah', q.hariMakkah, '4', 'number') + inp('p' + i + '_bintangMakkah', 'Bintang Makkah', q.bintangMakkah, '3-5', 'number') + '</div>' +
+      blokHarga(i, q, 'ref', 'Harga Mitra Referensi', '(harga pusat, per orang)') + blokHarga(i, q, 'res', 'Harga Mitra Resmi', '(per orang; boleh beda jauh dari harga pusat)') +
+      '<div class="grid-form">' + inp('p' + i + '_fotoMadinah', 'Foto hotel Madinah (link, opsional)', q.fotoMadinah, 'https://...') + inp('p' + i + '_fotoMakkah', 'Foto hotel Makkah (link, opsional)', q.fotoMakkah, 'https://...') + '</div>' +
+      (f.pakets.length > 1 ? '<div class="aksi"><button type="button" onclick="hapusPaketForm(' + i + ')">Hapus paket ini</button></div>' : '') + '</div>';
+  });
+  h += '<button type="button" onclick="tambahPaketForm()">+ Tambah paket di jadwal ini</button>' +
+    '<p class="kecil" style="margin:6px 0 0">Harga yang dikosongkan akan tampil ke mitra sebagai "menunggu konfirmasi admin". Tombol "Isi Triple &amp; Double" hanya membantu menghitung; angkanya tetap bisa Anda ubah satu per satu.</p>' +
+    '<h3 style="margin:16px 0 4px;font-size:15px">Isi paket</h3>' +
+    '<label for="f_termasuk">Sudah termasuk (satu baris satu item)</label><textarea id="f_termasuk">' + esc(f.termasuk || '') + '</textarea>' +
+    '<label for="f_tidak">Belum termasuk (satu baris satu item)</label><textarea id="f_tidak">' + esc(f.tidak || '') + '</textarea>' +
+    inp('bonus', 'Bonus / catatan khusus (opsional)', f.bonus, 'mis. Jelajah Thaif') + inp('itinerary', 'Link itinerary (opsional)', f.itinerary, 'https://...') +
+    '<h3 style="margin:16px 0 4px;font-size:15px">Data brosur otomatis</h3><div class="grid-form">' +
+    inp('headline', 'Judul besar brosur', f.headline, 'mis. Awali Ramadan di Tanah Suci') + inp('program', 'Jenis program', f.program, 'mis. Umroh Reguler') + '</div>' +
+    inp('foto', 'Foto utama brosur (link; Google Drive boleh)', f.foto, 'https://...') +
+    '<h3 style="margin:16px 0 4px;font-size:15px">Penayangan (masing-masing berdiri sendiri)</h3><div class="grid-form">' +
+    '<div><label for="f_tayangRef">Mitra Referensi</label><select id="f_tayangRef"><option value="0"' + (!f.tayangRef ? ' selected' : '') + '>Belum tayang (Draft)</option><option value="1"' + (f.tayangRef ? ' selected' : '') + '>Tayang, harga Referensi</option></select></div>' +
+    '<div><label for="f_tayangResmi">Mitra Resmi</label><select id="f_tayangResmi" onchange="ubahUntuk()"><option value="Tidak"' + (f.tayangResmi === 'Tidak' ? ' selected' : '') + '>Belum tayang (Draft)</option><option value="Semua"' + (f.tayangResmi === 'Semua' ? ' selected' : '') + '>Tayang ke semua Mitra Resmi</option><option value="Pilih"' + (f.tayangResmi === 'Pilih' ? ' selected' : '') + '>Tayang ke Mitra Resmi tertentu</option></select></div></div>' +
+    '<div id="pilihMitra" style="' + (f.tayangResmi === 'Pilih' ? '' : 'display:none;') + 'margin-top:8px"><label>Pilih Mitra Resmi penerima</label><div class="cekgrid">' +
+    DATA.daftarMitra.filter(function(m){ return /RESMI/i.test(m.jenis) && !/TIDAK/i.test(m.status); }).map(function(m){ return '<label class="cek"><input type="checkbox" class="f_kode" value="' + esc(m.kode) + '"' + ((f.kodes || []).some(function(k){ return k.toUpperCase() === m.kode.toUpperCase(); }) ? ' checked' : '') + '> ' + esc(m.kode) + ' ' + esc(m.nama) + '</label>'; }).join('') + '</div></div>' +
+    '<div class="aksi" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button id="pkSimpan" class="utama" onclick="kirimPaket()">Simpan dan terapkan</button>' + (f.id ? '<button onclick="FORM_PK=null;rHargaAdmin(el(\'isi\'))">Batal edit</button>' : '') + '<span id="pkForm" class="kecil"></span></div></div>' +
+    hargaMitraBlok(f) +
+    '<div class="catatan">Data tersimpan di tab "Paket Tayang" dan "Penyesuaian Mitra" pada spreadsheet Data Portal Mitra (dibuat otomatis).</div>';
+  isi.innerHTML = h;
+}
+var KONF = {};
+function yakin(kunci, id, teks){ var n = Date.now(); if (KONF[kunci] && n - KONF[kunci] < 7000) { KONF[kunci] = 0; return true; } KONF[kunci] = n; pesanSel(id, 'galat', teks + ' Klik tombol yang sama sekali lagi dalam 7 detik untuk melanjutkan.'); return false; }
+function pesanSel(id, kelas, teks){ var n = el(id); if (n) { n.className = kelas; n.textContent = teks; } }
+function selesaiHarga(hh){ DATA.harga = hh; if (MENU === 'harga') rHargaAdmin(el('isi')); }
+function ubahUntuk(){ el('pilihMitra').style.display = el('f_tayangResmi').value === 'Pilih' ? '' : 'none'; }
+function bacaForm(){
+  var f = FORM_PK, v = function(i){ var n = el('f_' + i); return n ? n.value : ''; };
+  ['label','judul','iso','durasi','maskapai','kota','termasuk','tidak','bonus','itinerary','headline','program','foto'].forEach(function(k){ f[k] = v(k); });
+  f.tayangRef = v('tayangRef') === '1'; f.tayangResmi = v('tayangResmi') || 'Tidak';
+  f.kodes = [].slice.call(document.querySelectorAll('.f_kode')).filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
+  f.pakets = f.pakets.map(function(q, i){ var o = {}; Object.keys(kosongPaket()).forEach(function(k){ o[k] = v('p' + i + '_' + k); }); return o; });
+}
+function tambahPaketForm(){ bacaForm(); FORM_PK.pakets.push(kosongPaket()); rHargaAdmin(el('isi')); }
+function hapusPaketForm(i){ bacaForm(); FORM_PK.pakets.splice(i, 1); rHargaAdmin(el('isi')); }
+function hitungKamar(i, grup){
+  var k = HARGA_KEYS[grup], q = Number(el('f_p' + i + '_' + k[0]).value), st = Number(el('s' + i + grup + 't').value), sd = Number(el('s' + i + grup + 'd').value);
+  if (!(q > 0)) { pesanSel('pkForm', 'galat', 'Isi harga Quad dulu.'); return; }
+  if (st) el('f_p' + i + '_' + k[1]).value = q + st;
+  if (sd) el('f_p' + i + '_' + k[2]).value = q + sd;
+  pesanSel('pkForm', 'kecil', st || sd ? '' : 'Isi selisih Triple dan/atau Double dulu.');
+}
+function editPaket(i){ var p = DATA.harga.paket[i]; FORM_PK = JSON.parse(JSON.stringify(p)); if (!FORM_PK.pakets.length) FORM_PK.pakets = [kosongPaket()]; rHargaAdmin(el('isi')); window.scrollTo(0, document.body.scrollHeight); }
+function kirimDenganUbah(o, ok, gagal){
+  google.script.run.withSuccessHandler(function(hh){ ok(hh); }).withFailureHandler(function(e){ gagal(e); }).adminSimpanTayang(KRED.u, KRED.s, o);
+}
+function kirimPaket(){
+  bacaForm();
+  var o = JSON.parse(JSON.stringify(FORM_PK)), b = el('pkSimpan'); b.disabled = true; var t0 = b.textContent; b.textContent = 'Menyimpan...';
+  kirimDenganUbah(o, function(hh){ FORM_PK = null; selesaiHarga(hh); pesanSel('pkMsg', 'ok', 'Tersimpan. Penayangan sudah mengikuti pilihan Anda.'); },
+    function(e){ b.disabled = false; b.textContent = t0; pesanSel('pkForm', 'galat', galatPesan(e)); });
+}
+function ubahStatus(i, fn, pesan){
+  var o = JSON.parse(JSON.stringify(DATA.harga.paket[i])); fn(o);
+  pesanSel('pkMsg', 'kecil', 'Memproses...');
+  kirimDenganUbah(o, function(hh){ selesaiHarga(hh); pesanSel('pkMsg', 'ok', pesan(o)); }, function(e){ pesanSel('pkMsg', 'galat', galatPesan(e)); });
+}
+function toggleRef(i){ ubahStatus(i, function(o){ o.tayangRef = !o.tayangRef; }, function(o){ return o.tayangRef ? 'Sekarang tayang ke Mitra Referensi.' : 'Diturunkan dari Mitra Referensi.'; }); }
+function toggleResmi(i){
+  var p = DATA.harga.paket[i];
+  if (p.tayangResmi === 'Tidak' && !(p.pakets || []).some(function(q){ return q.rQuad > 0; }) && !yakin('res' + p.id, 'pkMsg', 'Harga Mitra Resmi belum diisi, jadi mitra hanya melihat "menunggu konfirmasi".')) return;
+  ubahStatus(i, function(o){ o.tayangResmi = o.tayangResmi === 'Tidak' ? 'Semua' : 'Tidak'; }, function(o){ return o.tayangResmi === 'Tidak' ? 'Diturunkan dari Mitra Resmi.' : 'Sekarang tayang ke semua Mitra Resmi. Untuk memilih mitra tertentu, klik Edit.'; });
+}
+function arsipPaket(i){
+  var p = DATA.harga.paket[i];
+  if (!yakin('arsip' + p.id, 'pkMsg', 'Arsipkan "' + p.judul + '"? Kartu hilang dari semua mitra dan dari daftar ini.')) return;
+  ubahStatus(i, function(o){ o.status = 'Arsip'; }, function(){ return 'Kartu diarsipkan.'; });
+}
+function imporKatalog(){
+  var b = el('impBtn'); b.disabled = true; pesanSel('impMsg', 'kecil', 'Mengimpor (sekitar 10 detik)...');
+  google.script.run.withSuccessHandler(function(hh){ selesaiHarga(hh); pesanSel('pkMsg', 'ok', 'Katalog terimpor sebagai Draft. Isi harga Mitra Resmi, lalu tayangkan.'); })
+    .withFailureHandler(function(e){ b.disabled = false; pesanSel('impMsg', 'galat', galatPesan(e)); })
+    .adminImporKatalog(KRED.u, KRED.s);
+}
+function hargaMitraBlok(f){
+  if (!f.id) return '<p class="kecil" style="margin-top:14px">Penyesuaian harga untuk Mitra Resmi tertentu (mis. H Imron berbeda dari Bu Devi) bisa diatur setelah kartu disimpan: klik Edit pada kartunya.</p>';
+  var resmi = DATA.daftarMitra.filter(function(m){ return /RESMI/i.test(m.jenis) && !/TIDAK/i.test(m.status); });
+  window.__HM = resmi.map(function(m){ var x = ((DATA.harga.mitra || []).filter(function(y){ return y.id === f.id && y.kode.toUpperCase() === m.kode.toUpperCase(); }))[0] || {}; return { m: m, x: x }; });
+  return '<h3 style="margin:18px 0 4px;font-size:15px">Penyesuaian harga per Mitra Resmi</h3><p class="kecil" style="margin:0 0 8px">Harga Mitra Resmi di atas berlaku umum. Bila satu mitra perlu harga berbeda (karena paspor, rute, dan lain-lain), isi selisihnya di sini; boleh minus. Angka ini ditambahkan ke semua paket dan tipe kamar pada kartu ini untuk mitra tersebut. Kosongkan bila sama dengan umum.</p>' +
+    (resmi.length ? '<div class="tabelwrap"><table style="min-width:520px"><thead><tr><th>Mitra</th><th>Penyesuaian (Rp, +/−)</th><th></th></tr></thead><tbody>' +
+    window.__HM.map(function(r, i){ return '<tr><td>' + esc(r.m.kode) + ' ' + esc(r.m.nama) + '</td><td><input id="mp' + i + '" type="number" inputmode="numeric" step="100000" value="' + (r.x.penyesuaian == null ? '' : r.x.penyesuaian) + '" placeholder="0" style="min-width:150px"></td><td><button id="mb' + i + '" onclick="simpanHargaMitraPk(' + i + ')">Simpan</button> <span class="kecil" id="mm' + i + '"></span></td></tr>'; }).join('') + '</tbody></table></div>'
+    : '<div class="kotak kecil">Belum ada Mitra Resmi aktif.</div>');
+}
+function simpanHargaMitraPk(i){
+  var r = window.__HM[i], b = el('mb' + i);
+  b.disabled = true; b.textContent = 'Menyimpan...';
+  google.script.run.withSuccessHandler(function(hh){ DATA.harga = hh; b.disabled = false; b.textContent = 'Simpan'; pesanSel('mm' + i, 'ok', 'Tersimpan'); })
+    .withFailureHandler(function(e){ b.disabled = false; b.textContent = 'Simpan'; pesanSel('mm' + i, 'galat', galatPesan(e)); })
+    .adminSimpanHargaMitraPaket(KRED.u, KRED.s, FORM_PK.id, r.m.kode, el('mp' + i).value);
+}
+var FORM_MT = null;
+function rPembekalanAdmin(isi){
+  var mitra = DATA.daftarMitra.filter(function(m){ return !/TIDAK/i.test(m.status); }).sort(function(a, b){ return a.pembekalanBulanIni - b.pembekalanBulanIni; });
+  var penuh = mitra.filter(function(m){ return m.pembekalanBulanIni >= targetDari(m); }).length;
+  var ms = DATA.materi || [], f = FORM_MT;
+  function inp(id, lbl, val, ph){ return '<div><label for="mt_' + id + '">' + lbl + '</label><input id="mt_' + id + '" value="' + esc(val || '') + '" placeholder="' + esc(ph || '') + '"></div>'; }
+  var h = '<h2>Pembekalan ' + esc(DATA.bulan) + '</h2><div class="kartu2"><b>' + penuh + ' dari ' + mitra.length + ' mitra aktif</b> sudah memenuhi target. Materi tersedia: ' + ms.filter(function(x){ return x.aktif; }).length + '.</div><div style="height:12px"></div>' +
+    '<h3 style="font-size:15px;margin:0 0 6px">Materi pembekalan</h3><p class="kecil" style="margin:0 0 8px">Video diunggah ke YouTube (pilih "Tidak publik/Unlisted"), lalu tempel linknya di sini. Carousel boleh berupa link Google Drive, Canva, atau Instagram. Mitra langsung melihatnya setelah disimpan.</p>' +
+    '<div id="mtMsg" class="kecil" style="margin:4px 0"></div>' +
+    (ms.length ? '<div class="tabelwrap"><table style="min-width:760px"><thead><tr><th>No</th><th>Seri</th><th>Judul</th><th>Tipe</th><th>Untuk</th><th>Link</th><th>Status</th><th></th></tr></thead><tbody>' +
+      ms.map(function(x, i){ return '<tr><td>' + esc(x.no) + '</td><td>' + esc(x.seri || '-') + '</td><td>' + esc(x.judul) + '</td><td>' + esc(x.tipe) + '</td><td>' + esc(x.untuk) + '</td><td>' + (x.link ? '<span class="st-Tayang">Terisi</span>' : '<span class="st-Draft">Belum ada</span>') + '</td><td>' + (x.aktif ? 'Tayang' : 'Disembunyikan') + '</td><td style="white-space:nowrap"><button onclick="editMateri(' + i + ')">Edit</button> <button onclick="toggleMateri(' + i + ')">' + (x.aktif ? 'Sembunyikan' : 'Tampilkan') + '</button></td></tr>'; }).join('') + '</tbody></table></div>'
+    : '<div class="kotak"><div class="kecil" style="margin-bottom:8px">Belum ada materi. Isi 12 judul awal (cara pakai portal, benefit, SOP, dan seterusnya), lalu tinggal tempel link video tiap materi.</div><button id="mtAwal" onclick="isiMateriAwal()">Isi 12 materi awal</button></div>') +
+    '<h3 style="font-size:15px;margin:16px 0 6px">' + (f && f.no ? 'Edit materi ' + esc(f.no) : 'Tambah materi') + '</h3><div class="kotak"><div class="grid-form">' +
+    inp('seri', 'Seri / kelompok', f && f.seri, 'mis. 3. SOP operasional') + inp('judul', 'Judul', f && f.judul, 'mis. SOP pembayaran') +
+    '<div><label for="mt_tipe">Tipe</label><select id="mt_tipe">' + ['Video', 'Carousel', 'Dokumen'].map(function(t){ return '<option' + (f && f.tipe === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div>' +
+    '<div><label for="mt_untuk">Untuk</label><select id="mt_untuk">' + ['Semua', 'Resmi', 'Referensi'].map(function(t){ return '<option' + (f && f.untuk === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div>' +
+    inp('durasi', 'Durasi (opsional)', f && f.durasi, 'mis. 8 menit') + '</div>' +
+    inp('link', 'Link video / carousel', f && f.link, 'https://youtu.be/...') +
+    '<label for="mt_ringkasan">Ringkasan singkat</label><textarea id="mt_ringkasan">' + esc(f && f.ringkasan || '') + '</textarea>' +
+    '<div class="aksi" style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="utama" id="mtSimpan" onclick="simpanMateri()">Simpan materi</button>' + (f ? '<button onclick="FORM_MT=null;rPembekalanAdmin(el(\'isi\'))">Batal</button>' : '') + '<span id="mtForm" class="kecil"></span></div></div>' +
+    '<h3 style="font-size:15px;margin:18px 0 6px">Kepatuhan mitra bulan ini</h3>' +
+    '<div class="tabelwrap"><table style="min-width:620px"><thead><tr><th>Kode</th><th>Nama</th><th>Jenis</th><th>Tercatat</th><th>Target</th><th>Status</th><th>WA brosur</th></tr></thead><tbody>' +
+    mitra.map(function(m){ var t = targetDari(m), ok = m.pembekalanBulanIni >= t; return '<tr><td>' + esc(m.kode) + '</td><td>' + esc(m.nama) + '</td><td>' + esc(m.jenis || '-') + '</td><td>' + m.pembekalanBulanIni + '</td><td>' + t + '</td><td class="' + (ok ? 'st-Tayang' : 'st-Draft') + '">' + (ok ? 'Terpenuhi' : 'Belum') + '</td><td>' + (m.profilTerisi ? 'Terisi' : 'Belum') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<div class="catatan">Pencatatan dilakukan mitra sendiri lewat tombol "Tandai sudah ikut". Materi tersimpan di tab "Pembekalan" pada spreadsheet Data Portal Mitra.</div>';
+  isi.innerHTML = h;
+}
+function editMateri(i){ FORM_MT = JSON.parse(JSON.stringify(DATA.materi[i])); rPembekalanAdmin(el('isi')); window.scrollTo(0, 0); }
+function bacaMateri(){
+  var v = function(k){ return el('mt_' + k).value; };
+  return { no: FORM_MT ? FORM_MT.no : '', seri: v('seri'), judul: v('judul'), tipe: v('tipe'), untuk: v('untuk'), durasi: v('durasi'), link: v('link'), ringkasan: v('ringkasan'), aktif: FORM_MT ? FORM_MT.aktif : true };
+}
+function kirimMateri(o, ok, gagal){
+  google.script.run.withSuccessHandler(function(m){ DATA.materi = m; DATA.cfg.jmlMateri = m.length; ok(); }).withFailureHandler(function(e){ gagal(galatPesan(e)); }).adminSimpanMateri(KRED.u, KRED.s, o);
+}
+function simpanMateri(){
+  var o = bacaMateri(), b = el('mtSimpan'); b.disabled = true; b.textContent = 'Menyimpan...';
+  kirimMateri(o, function(){ FORM_MT = null; rPembekalanAdmin(el('isi')); pesanSel('mtMsg', 'ok', 'Tersimpan. Mitra langsung melihat perubahan ini.'); },
+    function(t){ b.disabled = false; b.textContent = 'Simpan materi'; pesanSel('mtForm', 'galat', t); });
+}
+function toggleMateri(i){
+  var o = JSON.parse(JSON.stringify(DATA.materi[i])); o.aktif = !o.aktif;
+  kirimMateri(o, function(){ rPembekalanAdmin(el('isi')); pesanSel('mtMsg', 'ok', o.aktif ? 'Materi ditampilkan ke mitra.' : 'Materi disembunyikan dari mitra.'); }, function(t){ pesanSel('mtMsg', 'galat', t); });
+}
+function isiMateriAwal(){
+  var b = el('mtAwal'); b.disabled = true; b.textContent = 'Mengisi...';
+  google.script.run.withSuccessHandler(function(m){ DATA.materi = m; DATA.cfg.jmlMateri = m.length; rPembekalanAdmin(el('isi')); pesanSel('mtMsg', 'ok', '12 materi awal terisi. Sekarang tempel link video di tiap materi (klik Edit).'); })
+    .withFailureHandler(function(e){ b.disabled = false; b.textContent = 'Isi 12 materi awal'; pesanSel('mtMsg', 'galat', galatPesan(e)); }).adminMateriAwal(KRED.u, KRED.s);
+}
+pulihSesi();
+</script>
+</body>
+</html>
