@@ -158,7 +158,7 @@ function tim(bulan,nomor){
 // ---------- DASHBOARD STAF
 var TABS=[["beranda","Beranda"],["jamaah","Jamaah"],["harga","Harga"],["brosur","Brosur"],["akun","Akun"]];
 function kerangka(aktif,isi){
-  root.innerHTML='<div class="px-dash"><nav class="px-tabs px-tabs2">'+TABS.map(function(t){return '<button data-t="'+t[0]+'"'+(t[0]===aktif?' aria-selected="true"':'')+'>'+t[1]+'</button>'}).join("")+'</nav><div id="pv">'+isi+'</div></div>';
+  root.innerHTML='<div class="px-dash"><nav class="px-tabs px-tabs2">'+TABS.filter(function(t){return !(S.peran==="mitra"&&(t[0]==="harga"||t[0]==="brosur"))}).map(function(t){return '<button data-t="'+t[0]+'"'+(t[0]===aktif?' aria-selected="true"':'')+'>'+t[1]+'</button>'}).join("")+'</nav><div id="pv">'+isi+'</div></div>';
   root.querySelectorAll(".px-tabs2 button").forEach(function(b){b.onclick=function(){({beranda:beranda,jamaah:jamaah,harga:harga,brosur:brosur,akun:akun})[b.dataset.t]()}});
 }
 function loading(a){kerangka(a,'<p class="px-load">Memuat…</p>')}
