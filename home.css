@@ -266,3 +266,13 @@ body.home .kb-p0 b{color:#6B5878}
 .home .s-video h2{color:#fff}.home .s-video .sub{color:#D9C6E2}
 .home .s-video .btn.ghost{color:#fff;border-color:#E2BE6A}.home .s-video .btn.ghost:hover{background:#E2BE6A;color:#24112F}
 .home .s-video .vcard,.home .s-video .vif{background:#7A2E78;box-shadow:0 14px 40px rgba(0,0,0,.35);outline:1.5px solid rgba(226,190,106,.6);outline-offset:0}
+/* Info dan program kebaikan */
+.home .s-info .irow{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.home .s-info .icard{width:min(440px,100%);padding:0;border:0;background:none;border-radius:14px;overflow:hidden;cursor:zoom-in;box-shadow:0 10px 30px rgba(36,17,47,.14);transition:transform .2s}
+.home .s-info .icard:hover{transform:translateY(-3px)}
+.home .s-info .icard img{display:block;width:100%;height:auto}
+.home .s-info .icard:focus-visible{outline:3px solid #7A2E78;outline-offset:4px}
+.home .idlg{border:0;padding:0;background:none;max-width:min(92vw,620px);max-height:92vh;overflow:visible}
+.home .idlg::backdrop{background:rgba(36,17,47,.82)}
+.home .idlg img{display:block;max-width:100%;max-height:88vh;margin:auto;border-radius:12px}
+.home .idlg .idx{position:absolute;top:-14px;right:-14px;width:36px;height:36px;border-radius:50%;border:0;background:#E2BE6A;color:#24112F;font-size:22px;line-height:1;cursor:pointer}
