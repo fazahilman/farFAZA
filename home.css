@@ -254,11 +254,11 @@ body.home .kb-p0 b{color:#6B5878}
 /* Video Farfaza */
 .home .s-video .vsplit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:56px;align-items:center}
 .home .s-video .vrow{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
-.home .s-video .vcard,.home .s-video .vif{width:min(300px,78vw);aspect-ratio:9/16;border-radius:999px 999px 18px 18px;border:0;overflow:hidden;outline:1.5px solid rgba(226,190,106,.7);outline-offset:8px;background:linear-gradient(180deg,#7A2E78,#24112F)}
-.home .s-video .vcard{position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:0 20px 34px;color:#fff;font:600 1.05rem 'DM Sans',sans-serif}
-.home .s-video .vplay{position:absolute;top:50%;left:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:#E2BE6A}
-.home .s-video .vplay:after{content:"";position:absolute;top:50%;left:50%;margin:-12px 0 0 -8px;border-left:22px solid #24112F;border-top:12px solid transparent;border-bottom:12px solid transparent}
-.home .s-video .vcard:hover .vplay{transform:scale(1.06)}.home .s-video .vplay{transition:transform .2s}
-.home .s-video .vcard:focus-visible{outline:3px solid #E2BE6A;outline-offset:8px}
-@media(max-width:980px){.home .s-video .vsplit{grid-template-columns:1fr;gap:36px;text-align:center}}
+.home .s-video .vcard,.home .s-video .vif{width:min(280px,78vw);aspect-ratio:9/16;border:0;border-radius:16px;overflow:hidden;background:#24112F;box-shadow:0 10px 30px rgba(36,17,47,.18)}
+.home .s-video .vcard{position:relative;cursor:pointer;display:flex;align-items:flex-end;padding:0 18px 22px;color:#fff;font:600 1.05rem 'DM Sans',sans-serif;text-align:left}
+.home .s-video .vplay{position:absolute;top:50%;left:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#E2BE6A;transition:transform .2s}
+.home .s-video .vplay:after{content:"";position:absolute;top:50%;left:50%;margin:-11px 0 0 -7px;border-left:20px solid #24112F;border-top:11px solid transparent;border-bottom:11px solid transparent}
+.home .s-video .vcard:hover .vplay{transform:scale(1.06)}
+.home .s-video .vcard:focus-visible{outline:3px solid #7A2E78;outline-offset:4px}
 .home .s-video .sub{color:#5B4666}
+@media(max-width:980px){.home .s-video .vsplit{grid-template-columns:1fr;gap:32px;text-align:center}}
