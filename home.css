@@ -304,3 +304,12 @@ body.home .kb-p0 b{color:#6B5878}
 .home .s-info .imag b{display:block;font:600 1.05rem 'EB Garamond',serif}
 .home .s-info .imag small{display:block;margin:4px 0 10px;font-size:.8rem;color:#5B4666;line-height:1.35}
 .home .s-info .imag em{font-style:normal;display:inline-block;padding:6px 14px;font-size:.85rem}
+/* Info: tiga kartu sama besar */
+.home .s-info .irow{align-items:stretch;gap:24px}
+.home .s-info .icard,.home .s-info a.imag{width:min(300px,100%);aspect-ratio:4/5;position:relative;background:#24112F}
+.home .s-info .icard img{width:100%;height:100%;object-fit:cover;object-position:top}
+.home .s-info .imag .imt{position:absolute;left:0;right:0;bottom:0;padding:48px 16px 16px;background:linear-gradient(180deg,rgba(36,17,47,0),rgba(36,17,47,.92) 55%);color:#fff;text-align:left}
+.home .s-info .imag b{color:#fff;font-size:1.15rem}
+.home .s-info .imag small{color:#E6D6EE;margin:4px 0 10px}
+.home .s-info .imag em{background:#E2BE6A;color:#24112F;border:0;border-radius:999px;font-weight:600}
+.home .s-info .imag .imt{padding:56px 16px 16px;background:linear-gradient(180deg,rgba(36,17,47,0),#24112F 42%)}
