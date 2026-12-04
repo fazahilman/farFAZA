@@ -321,3 +321,5 @@ body.home .kb-p0 b{color:#6B5878}
 .home .s-info .icard,.home .s-info a.imag{width:min(240px,100%)}
 .home .s-info .imag b{font-size:1.05rem}.home .s-info .imag small{font-size:.78rem}
 @media(min-width:1120px){.home .s-video .vrow{gap:16px;flex-wrap:nowrap}.home .s-video .vcard,.home .s-video .vif{width:244px;flex:0 0 244px}}
+.home .s-video .vsplit{grid-template-columns:1fr;gap:36px;text-align:center}
+.home .s-video .vtxt{max-width:640px;margin:0 auto}
