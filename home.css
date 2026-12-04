@@ -317,3 +317,6 @@ body.home .kb-p0 b{color:#6B5878}
 .home .s-video .vcard:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(36,17,47,0) 55%,rgba(36,17,47,.85))}
 .home .s-video .vplay,.home .s-video .vt{position:relative;z-index:1}
 .home .s-video .vplay{position:absolute}
+.home .s-info .irow{gap:20px}
+.home .s-info .icard,.home .s-info a.imag{width:min(240px,100%)}
+.home .s-info .imag b{font-size:1.05rem}.home .s-info .imag small{font-size:.78rem}
