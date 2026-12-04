@@ -297,3 +297,10 @@ body.home .kb-p0 b{color:#6B5878}
 @media(max-width:1100px){.home .mg-prev{left:6px}.home .mg-next{right:6px}.home .mg-nav{opacity:.9}}
 @media(max-width:980px){.home .s-mag .mg{grid-template-columns:1fr;gap:28px}}
 @media(max-width:700px){.home .mg-nav{width:38px;height:38px;margin-top:-19px}}
+.home .s-info .irow{align-items:flex-start}
+.home .s-info .icard{width:min(380px,100%)}
+.home .s-info a.imag{display:block;width:min(230px,100%);background:#fff;text-decoration:none;cursor:pointer;color:#24112F}
+.home .s-info .imag .imt{display:block;padding:12px 14px 16px}
+.home .s-info .imag b{display:block;font:600 1.05rem 'EB Garamond',serif}
+.home .s-info .imag small{display:block;margin:4px 0 10px;font-size:.8rem;color:#5B4666;line-height:1.35}
+.home .s-info .imag em{font-style:normal;display:inline-block;padding:6px 14px;font-size:.85rem}
